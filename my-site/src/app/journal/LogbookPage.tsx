@@ -87,7 +87,9 @@ export default function LogbookPage() {
                           sizes="(max-width: 700px) 90vw, 45vw"
                         />
                       </span>
-                      <span className="logbook-caption">{photo.caption}</span>
+                      {photo.caption !== stop.place && (
+                        <span className="logbook-caption">{photo.caption}</span>
+                      )}
                     </button>
                   );
                 })}

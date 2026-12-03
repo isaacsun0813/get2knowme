@@ -170,7 +170,21 @@
 .globe-visit-page {
   display: block;
 }
+.globe-visit-dot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 @media (max-width: 999px) {
+  .globe-visit-dot {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
   .globe-visit-page {
     display: inline;
   }

@@ -39,10 +39,7 @@ for (const [engine, launcher] of Object.entries({ chromium, webkit })) {
         await page
           .getByRole("heading", { name: heading, exact: true })
           .waitFor();
-        await page.waitForFunction(() => {
-          const element = document.querySelector(".journal-view");
-          return element && getComputedStyle(element).opacity === "1";
-        });
+        await page.locator('.journal-view[data-motion="open"]').waitFor();
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({
           path: `${folder}/${engine}-${device}-${id}.png`,

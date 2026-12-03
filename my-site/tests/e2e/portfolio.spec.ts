@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { sceneReady } from "./helpers";
 
 const notes = [
   ["About me", "Isaac Sun"],
@@ -8,15 +9,6 @@ const notes = [
   ["Logbook", "Logbook"],
   ["Vibes", "i wanted to fly."],
 ] as const;
-
-async function sceneReady(page: Page) {
-  await page.goto("/");
-  await expect(
-    page.getByRole("button", { name: "Take flight", exact: true }),
-  ).toBeEnabled({ timeout: 30_000 });
-  await expect(page.locator('canvas[data-scene="isaacs-world"]')).toBeVisible();
-  await expect(page.locator(".world-stage")).toHaveCSS("opacity", "1");
-}
 
 const cities: Record<string, string> = {
   "About me": "Saratoga",

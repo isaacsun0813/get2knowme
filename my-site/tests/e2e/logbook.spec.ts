@@ -98,12 +98,8 @@ test("the inked route draws as the page scrolls and the glider follows", async (
   });
   await expect
     .poll(async () => Number(await route.getAttribute("data-progress")))
-    .toBeGreaterThan(0.95);
-  expect(await dashoffset()).toBeLessThan(
-    (await line.evaluate((element) =>
-      (element as SVGPathElement).getTotalLength(),
-    )) * 0.05,
-  );
+    .toBeGreaterThanOrEqual(0.999);
+  expect(await dashoffset()).toBeLessThan(1);
   expect(await glider.evaluate((element) => element.style.transform)).not.toBe(
     start,
   );

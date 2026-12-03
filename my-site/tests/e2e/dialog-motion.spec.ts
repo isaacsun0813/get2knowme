@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { sceneReady } from "./helpers";
 
 test("a photo expands from its print and returns before restoring focus", async ({
   page,
@@ -214,10 +215,7 @@ test("a page drops in as a letter, unrolls, and lifts away", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  await expect(
-    page.getByRole("button", { name: "Take flight", exact: true }),
-  ).toBeEnabled({ timeout: 30_000 });
+  await sceneReady(page);
   await page.evaluate(() => {
     location.hash = "career";
   });

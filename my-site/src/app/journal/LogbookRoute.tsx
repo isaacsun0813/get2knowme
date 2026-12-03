@@ -114,9 +114,11 @@ export default function LogbookRoute({
     const update = () => {
       frame = 0;
       const top = offsetWithin(list, scroller).y;
-      const progress =
-        (scroller.scrollTop + DRAW_LINE * scroller.clientHeight - top) /
+      const drawn = (scrolled: number) =>
+        (scrolled + DRAW_LINE * scroller.clientHeight - top) /
         list.offsetHeight;
+      const reachable = scroller.scrollHeight - scroller.clientHeight;
+      const progress = drawn(scroller.scrollTop) / drawn(reachable);
       place(Math.max(0, Math.min(1, progress)));
     };
     const schedule = () => {

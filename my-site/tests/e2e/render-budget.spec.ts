@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { installRenderProbe } from "../../scripts/render-probe.mjs";
+import { sceneReady } from "./helpers";
 import { isLimitedHardware } from "../../src/app/world/render-quality";
 
 type RenderStats = {
@@ -16,13 +17,6 @@ declare global {
   interface Window {
     renderProbe: { reset: () => void; read: () => RenderStats[] };
   }
-}
-
-async function readyWorld(page: Page) {
-  await page.goto("/");
-  await expect(
-    page.getByRole("button", { name: "Take flight", exact: true }),
-  ).toBeEnabled();
 }
 
 function worldStats(page: Page) {
@@ -49,7 +43,7 @@ test("limited hardware uses smaller real render targets while keeping flight and
   page,
 }) => {
   await page.addInitScript(installRenderProbe, { weak: true });
-  await readyWorld(page);
+  await sceneReady(page);
   const world = page.locator('canvas[data-scene="isaacs-world"]');
   const width = (await world.boundingBox())!.width;
   const stats = await worldStats(page);
@@ -78,7 +72,7 @@ test("limited hardware uses smaller real render targets while keeping flight and
 
 test("world shadows refresh within a bounded budget", async ({ page }) => {
   await page.addInitScript(installRenderProbe);
-  await readyWorld(page);
+  await sceneReady(page);
   await page.evaluate(() => window.renderProbe.reset());
   await page.waitForTimeout(3000);
   const stats = await worldStats(page);
@@ -91,7 +85,7 @@ test("the overview stops rendering in a hidden tab and resumes when visible", as
   page,
 }) => {
   await page.addInitScript(installRenderProbe);
-  await readyWorld(page);
+  await sceneReady(page);
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", {
       configurable: true,
@@ -117,7 +111,7 @@ test("the overview stops rendering in a hidden tab and resumes when visible", as
 
 test("the globe stops drawing while a page is open", async ({ page }) => {
   await page.addInitScript(installRenderProbe);
-  await readyWorld(page);
+  await sceneReady(page);
   await page.evaluate(() => {
     location.hash = "career";
   });
