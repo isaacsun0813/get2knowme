@@ -75,7 +75,7 @@ test("keyboard flight starts audible wind from a fresh load", async ({
   await page.keyboard.up("w");
 });
 
-test("flight wind is audible, follows speed, mutes and fades behind Explore without requesting music", async ({
+test("flight wind is audible, follows speed, mutes and fades behind an open page without requesting music", async ({
   page,
 }) => {
   const tracks: string[] = [];
@@ -114,7 +114,10 @@ test("flight wind is audible, follows speed, mutes and fades behind Explore with
   await expect.poll(volume).toBeLessThan(0.001);
   await page.getByRole("button", { name: "Enable wind", exact: true }).click();
   await expect.poll(volume).toBeGreaterThan(0.03);
-  await page.getByRole("button", { name: "Explore", exact: true }).click();
+  await page
+    .locator(".place-actions")
+    .getByRole("button", { name: /^Open / })
+    .click();
   await page.keyboard.up("w");
   await expect.poll(volume).toBeLessThan(0.001);
   const audioState = () =>

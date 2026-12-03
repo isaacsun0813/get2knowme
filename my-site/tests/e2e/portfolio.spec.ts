@@ -3,9 +3,9 @@ import AxeBuilder from "@axe-core/playwright";
 
 const notes = [
   ["About me", "Isaac Sun"],
-  ["Projects", "Things I'm building."],
+  ["Projects", "Things I've built"],
   ["Career", "the road so far"],
-  ["Adventure", "A little further out."],
+  ["Logbook", "Logbook"],
   ["Vibes", "i wanted to fly."],
 ] as const;
 
@@ -18,9 +18,40 @@ async function sceneReady(page: Page) {
   await expect(page.locator(".world-stage")).toHaveCSS("opacity", "1");
 }
 
+const cities: Record<string, string> = {
+  "About me": "Saratoga",
+  Projects: "San Francisco",
+  Career: "Chicago",
+  Logbook: "Zurich",
+  Vibes: "Shanghai",
+};
+
+function visit(page: Page, city: string) {
+  return page.getByRole("button", { name: new RegExp(`^${city} · `) });
+}
+
+async function closePage(page: Page) {
+  await page
+    .locator(".journal-view")
+    .getByRole("button", { name: "Back to the world", exact: true })
+    .click();
+  await expect(page.locator(".journal-view")).toHaveCount(0);
+}
+
 async function openNote(page: Page, name: string) {
-  await page.getByRole("button", { name: "Explore", exact: true }).click();
-  await page.getByRole("button", { name: `Open ${name}`, exact: true }).click();
+  if (await page.locator(".journal-view").count()) await closePage(page);
+  const fallback = page.locator(".fallback-pages");
+  if (await fallback.isVisible()) {
+    await fallback.getByRole("button", { name, exact: true }).click();
+    return;
+  }
+  const city = visit(page, cities[name]);
+  if (!(await city.isVisible())) await page.keyboard.press("Escape");
+  await city.click();
+  await page
+    .locator(".place-actions")
+    .getByRole("button", { name: `Open ${name}`, exact: true })
+    .click();
 }
 
 function radius(position: string | null) {
@@ -59,11 +90,16 @@ test("Enter opens the nearby page in flight without hijacking focused buttons", 
   await expect
     .poll(() => status.getAttribute("data-position"))
     .not.toBe(stoppedAtPage);
-  const explore = page.getByRole("button", { name: "Explore", exact: true });
-  await explore.focus();
+  // A header link left focused by a click must not take Enter once flying resumes.
+  await page.locator(".sound-toggle").focus();
+  await page.keyboard.down("w");
+  await expect
+    .poll(async () => Number(await status.getAttribute("data-speed")))
+    .toBeGreaterThan(1);
+  await page.keyboard.up("w");
+  const nearestAgain = (await status.textContent())!.split(",")[0];
   await page.keyboard.press("Enter");
-  await expect(explore).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator(".journal-view")).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`#${nearestAgain}$`));
 });
 
 test("the loading atlas gives way to a centered world with one notes menu", async ({
@@ -82,7 +118,6 @@ test("the loading atlas gives way to a centered world with one notes menu", asyn
   await expect(page.locator(".atlas-opening")).toContainText(
     "a personal atlas,",
   );
-  await expect(page.getByRole("navigation", { name: "Explore" })).toBeHidden();
   release();
   await expect(
     page.getByRole("button", { name: "Take flight", exact: true }),
@@ -110,15 +145,12 @@ test("the loading atlas gives way to a centered world with one notes menu", asyn
       );
     });
   expect(alignment).toBeGreaterThan(0.999);
-  const toggle = page.getByRole("button", { name: "Explore", exact: true });
-  await toggle.click();
-  await expect(page.getByRole("navigation", { name: "Explore" })).toBeVisible();
+  for (const city of Object.values(cities))
+    await expect(visit(page, city)).toBeVisible();
+  await expect(page.locator(".sound-toggle")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Open About me", exact: true }),
-  ).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(toggle).toBeFocused();
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    page.getByRole("button", { name: "Explore", exact: true }),
+  ).toHaveCount(0);
 });
 
 test("daylight changes with UTC and night lights appear on the dark land", async ({
@@ -203,10 +235,7 @@ test("all field notes navigate, reflow, and return to the world", async ({
     await page.screenshot({
       path: info.outputPath(`${name.replaceAll(" ", "-")}.png`),
     });
-    await page.getByRole("button", { name: "Close page", exact: true }).click();
-    await expect(
-      page.getByRole("heading", { name: heading, exact: true }),
-    ).toHaveCount(0);
+    await closePage(page);
   }
   expect(errors).toEqual([]);
 });
@@ -239,11 +268,8 @@ test("free flight moves on the sphere, inspects, and lands in Zurich", async ({
   await page.keyboard.up("d");
   await page.keyboard.up("w");
   expect(radius(await status.getAttribute("data-position"))).toBeCloseTo(31, 2);
-  await page.getByRole("button", { name: "Explore", exact: true }).click();
-  await page.getByText("Visit a place on the globe", { exact: true }).click();
-  await page
-    .getByRole("button", { name: "Inspect Zurich", exact: true })
-    .click();
+  await page.keyboard.press("Escape");
+  await visit(page, "Zurich").click();
   await expect(
     page.getByRole("heading", { name: "Zurich", exact: true }),
   ).toBeVisible();
@@ -289,11 +315,7 @@ test("Codi moves in the Saratoga yard and rests with reduced motion", async ({
   page,
 }, info) => {
   await sceneReady(page);
-  await page.getByRole("button", { name: "Explore", exact: true }).click();
-  await page.getByText("Visit a place on the globe", { exact: true }).click();
-  await page
-    .getByRole("button", { name: "Inspect Saratoga", exact: true })
-    .click();
+  await visit(page, "Saratoga").click();
   await expect(
     page.getByRole("heading", { name: "Saratoga", exact: true }),
   ).toBeVisible();
@@ -338,21 +360,23 @@ test("camera travels into flight and back around the globe, with an immediate re
   await expect(canvas).toHaveAttribute("data-camera-travel", "idle");
 });
 
-test("photo board and project sketches open usable details without closing the journal", async ({
+test("logbook photos and project sketches open usable details without closing the journal", async ({
   page,
 }) => {
-  await page.goto("/#adventure");
+  await page.goto("/#logbook");
   await page
     .getByRole("button", { name: "View Milan photograph", exact: true })
     .click();
   const photo = page.getByRole("dialog", { name: "Travel photograph" });
   await expect(photo.getByRole("heading", { name: "Milan" })).toBeVisible();
   await photo.getByRole("button", { name: "Next photo", exact: true }).click();
-  await expect(photo.getByRole("heading", { name: "Zurich" })).toBeVisible();
+  await expect(
+    photo.getByRole("heading", { name: "Monte Carlo" }),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(photo).not.toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "A little further out.", exact: true }),
+    page.getByRole("heading", { name: "Logbook", exact: true }),
   ).toBeVisible();
   await openNote(page, "Projects");
   const sketches = page.locator(".project-sketchbook button");
@@ -378,7 +402,7 @@ test("photo board and project sketches open usable details without closing the j
     await expect(detail).not.toBeVisible();
   }
   await expect(
-    page.getByRole("heading", { name: "Things I'm building.", exact: true }),
+    page.getByRole("heading", { name: "Things I've built", exact: true }),
   ).toBeVisible();
 });
 
@@ -402,12 +426,14 @@ test("direct links, back navigation, keyboard close, and the career goal work", 
   await openNote(page, "Vibes");
   await expect(page).toHaveURL(/#vibes$/);
   await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goBack();
   await expect(page).toHaveURL(/#career$/);
   await expect(
     page.getByRole("heading", { name: "the road so far" }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Close page" })).toHaveCount(0);
+  await expect(page.locator(".journal-view")).toHaveCount(0);
 });
 
 test("no WebGL and failed model loads leave the notes accessible", async ({
@@ -433,10 +459,7 @@ test("no WebGL and failed model loads leave the notes accessible", async ({
   await expect(
     page.getByRole("heading", { name: "Isaac Sun", exact: true }),
   ).toBeVisible();
-  await openNote(page, "Adventure");
-  await expect(
-    page.getByRole("group", { name: "Travel photo board" }),
-  ).toHaveAttribute("data-renderer", "still");
+  await openNote(page, "Logbook");
   await page
     .getByRole("button", { name: "View Milan photograph", exact: true })
     .click();
@@ -492,11 +515,7 @@ test("night-light asset failure can recover to a usable globe", async ({
   await expect(
     page.getByRole("button", { name: "Take flight", exact: true }),
   ).toBeEnabled({ timeout: 30_000 });
-  await page.getByRole("button", { name: "Explore", exact: true }).click();
-  await page.getByText("Visit a place on the globe", { exact: true }).click();
-  await page
-    .getByRole("button", { name: "Inspect Zurich", exact: true })
-    .click();
+  await visit(page, "Zurich").click();
   await expect(
     page.getByRole("heading", { name: "Zurich", exact: true }),
   ).toBeVisible();
@@ -534,7 +553,7 @@ test("reduced motion keeps navigation and the travel viewer usable", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#adventure");
+  await page.goto("/#logbook");
   await page
     .getByRole("button", { name: "View Milan photograph", exact: true })
     .click();
@@ -542,7 +561,7 @@ test("reduced motion keeps navigation and the travel viewer usable", async ({
     page.getByRole("dialog", { name: "Travel photograph" }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Close page", exact: true }).click();
+  await closePage(page);
   await expect(
     page.getByRole("button", { name: "Take flight", exact: true }),
   ).toBeVisible();
@@ -566,16 +585,127 @@ test("Chicago landmark asset can retry and its inspection opens Career", async (
     page.getByRole("button", { name: "Take flight", exact: true }),
   ).toBeEnabled({ timeout: 30_000 });
   await expect(page.locator(".atlas-opening")).toBeHidden();
-  await page.getByRole("button", { name: "Explore", exact: true }).click();
+  await visit(page, "Chicago").click();
   await page
-    .locator("summary")
-    .filter({ hasText: "Visit a place on the globe" })
+    .locator(".place-actions")
+    .getByRole("button", { name: "Open Career", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "Inspect Chicago", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Open Career", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "the road so far", exact: true }),
   ).toBeVisible();
+});
+
+for (const [hash, root, blocks] of [
+  ["about", ".about-page", ".about-lead, .about-bio p, .about-writing"],
+  ["vibes", ".vibes-page", ".vibes-paragraph"],
+  ["career", ".career-page", ".career-role, .career-detail"],
+] as const) {
+  test(`page text sits on the ruling: ${hash}`, async ({ page }) => {
+    await page.goto(`/#${hash}`);
+    await expect(page.locator(".journal-view")).toHaveAttribute(
+      "data-motion",
+      "open",
+    );
+    await page.evaluate(() => document.fonts.ready);
+    const offsets = await page.evaluate(
+      ({ root, blocks }) => {
+        const style = getComputedStyle(document.documentElement);
+        const rule = parseFloat(style.getPropertyValue("--rule"));
+        const shift = parseFloat(style.getPropertyValue("--rule-shift"));
+        const sheet = document.querySelector(root)!.getBoundingClientRect();
+        return [...document.querySelectorAll(blocks)].map((block) => {
+          const offset =
+            (block.getBoundingClientRect().top - sheet.top - shift) % rule;
+          return {
+            lineHeight: parseFloat(getComputedStyle(block).lineHeight),
+            rule,
+            drift: Math.min(offset, rule - offset),
+          };
+        });
+      },
+      { root, blocks },
+    );
+    expect(offsets.length).toBeGreaterThan(0);
+    for (const { lineHeight, rule, drift } of offsets) {
+      expect(lineHeight).toBe(rule);
+      expect(drift).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
+test("the career cord never runs under text", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile" || info.project.name === "iphone");
+  await page.goto("/#career");
+  await expect(page.locator(".journal-view")).toHaveAttribute(
+    "data-motion",
+    "open",
+  );
+  await page.evaluate(() => document.fonts.ready);
+  const collisions = await page.evaluate(() => {
+    const margin = 4;
+    const boxes = [
+      ...document.querySelectorAll(".career-tag h2, .career-tag p"),
+    ].flatMap((element) => {
+      const range = document.createRange();
+      return [...element.childNodes].flatMap((node) => {
+        range.selectNodeContents(node);
+        return [...range.getClientRects()];
+      });
+    });
+    const hits: string[] = [];
+    for (const path of document.querySelectorAll<SVGPathElement>(
+      ".career-cord path",
+    )) {
+      const length = path.getTotalLength();
+      const matrix = path.getScreenCTM()!;
+      for (let step = 0; step <= 80; step++) {
+        const point = path.getPointAtLength((length * step) / 80);
+        const x = matrix.a * point.x + matrix.c * point.y + matrix.e;
+        const y = matrix.b * point.x + matrix.d * point.y + matrix.f;
+        if (
+          boxes.some(
+            (box) =>
+              x > box.left - margin &&
+              x < box.right + margin &&
+              y > box.top - margin &&
+              y < box.bottom + margin,
+          )
+        )
+          hits.push(`${Math.round(x)},${Math.round(y)}`);
+      }
+    }
+    return hits;
+  });
+  expect(collisions).toEqual([]);
+});
+
+test("or visit links lay out cleanly", async ({ page }, info) => {
+  const phone =
+    info.project.name === "mobile" || info.project.name === "iphone";
+  for (const width of phone ? [0] : [1440, 1512]) {
+    if (width) await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(
+      page.getByRole("button", { name: "Take flight", exact: true }),
+    ).toBeEnabled({ timeout: 30_000 });
+    const layout = await page.evaluate(() => {
+      const buttons = [
+        ...document.querySelectorAll(".globe-visits-links button"),
+      ].map((button) => button.getBoundingClientRect());
+      return {
+        label: document
+          .querySelector(".globe-visits-label")!
+          .getBoundingClientRect().bottom,
+        tops: new Set(buttons.map((box) => Math.round(box.top))).size,
+        lefts: new Set(buttons.map((box) => Math.round(box.left))).size,
+        firstTop: Math.min(...buttons.map((box) => box.top)),
+        right: Math.max(...buttons.map((box) => box.right)),
+        viewport: innerWidth,
+      };
+    });
+    expect(layout.label).toBeLessThanOrEqual(layout.firstTop + 1);
+    expect(layout.right).toBeLessThanOrEqual(layout.viewport);
+    if (phone) expect(layout.lefts).toBeLessThanOrEqual(2);
+    else expect(layout.tops).toBe(1);
+  }
 });

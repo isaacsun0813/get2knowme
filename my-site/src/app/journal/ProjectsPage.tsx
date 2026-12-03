@@ -4,53 +4,8 @@ import { useState } from "react";
 import Image from "next/image";
 import Modal, { type DialogOrigin } from "../Modal";
 import "./projects-sketchbook.css";
-import { ProjectDrawing, PaperPlaneDrawing } from "../InkDrawings";
-
-const projects = [
-  {
-    id: "carbon",
-    cover: "CarbonSight",
-    subtitle: "Carbon-aware computing",
-    title: "CarbonSight",
-    status: "Researching",
-    description:
-      "Also interested in greener CI/CD pipelines, distributed systems, and broadly security specifically attacks.",
-    image: undefined,
-    link: "https://github.com/isaacsun0813/CarbonSight",
-  },
-  {
-    id: "grey",
-    cover: "Grey market",
-    subtitle: "Sneaker marketplace",
-    title: "Grey Market Sneaker Marketplace",
-    status: "Discontinued",
-    description:
-      "A sneaker inventory management platform featuring agent-driven workflows, automated SKU detection, and real-time access to available wholesale inventory.",
-    image: undefined,
-    link: undefined,
-  },
-  {
-    id: "prizesole",
-    cover: "PrizeSole",
-    subtitle: "Sneaker sweepstakes",
-    title: "PrizeSole",
-    status: "Discontinued",
-    description: "B2B eCommerce sneaker sweepstakes platform",
-    image: "/photos/projects/PrizeSole.png",
-    link: undefined,
-  },
-  {
-    id: "verdra",
-    cover: "Verdra",
-    subtitle: "Cloud compute optimization",
-    title: "Verdra",
-    status: "Discontinued",
-    description:
-      "Reduces infrastructure costs and improves carbon footprint by detecting common cloud compute inefficiencies",
-    image: "/photos/projects/Verdra.png",
-    link: "https://verdratech.github.io/Verdra-Site/",
-  },
-];
+import { ProjectDrawing } from "../InkDrawings";
+import { projects, projectsPage } from "@/content/projects";
 
 export default function ProjectsPage() {
   const [selected, setSelected] = useState<number | null>(null);
@@ -63,8 +18,7 @@ export default function ProjectsPage() {
   return (
     <section className="projects-page" aria-labelledby="projects-title">
       <header className="projects-heading">
-        <h1 id="projects-title">Things I&apos;m building.</h1>
-        <p>A few ideas, in various states of becoming.</p>
+        <h1 id="projects-title">{projectsPage.title}</h1>
       </header>
       <div className="project-sketchbook" aria-label="Project sketchbook">
         {projects.map((item, index) => (
@@ -91,16 +45,14 @@ export default function ProjectsPage() {
             </span>
           </button>
         ))}
-        <PaperPlaneDrawing className="projects-plane" />
       </div>
       <footer className="projects-footnote">
-        <p>Pick a sketch to open my notes.</p>
         <a
-          href="https://github.com/isaacsun0813"
+          href={projectsPage.github.href}
           target="_blank"
           rel="noopener noreferrer"
         >
-          More on GitHub
+          {projectsPage.github.label}
         </a>
       </footer>
       <Modal
@@ -119,11 +71,7 @@ export default function ProjectsPage() {
             >
               ← Back to the sketchbook
             </button>
-            <span
-              className={`projects-status projects-status-${project.status.toLowerCase()}`}
-            >
-              {project.status}
-            </span>
+            <span className="projects-status">{project.status}</span>
             <h2>{project.title}</h2>
             <p>{project.description}</p>
             {project.image && (

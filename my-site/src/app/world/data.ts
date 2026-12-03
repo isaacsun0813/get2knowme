@@ -24,9 +24,9 @@ export const places = [
     position: [0.46914, 20.18864, 18.88305],
   },
   {
-    id: "adventure",
+    id: "logbook",
     city: "Zurich",
-    title: "Adventure",
+    title: "Logbook",
     node: "Zurich_Pin",
     position: [18.11929, 20.7236, -2.57136],
   },

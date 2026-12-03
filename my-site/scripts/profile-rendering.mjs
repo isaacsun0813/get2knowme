@@ -51,30 +51,10 @@ try {
   await page.waitForTimeout(1000);
   await sample("flight");
   await page.keyboard.up("w");
-  await page.goto(`${base}/#adventure`);
-  await page.locator('canvas[data-board-ready="true"]').waitFor();
-  await page.waitForFunction(
-    () =>
-      getComputedStyle(document.querySelector(".travel-board-canvas"))
-        .opacity === "1",
-  );
+  await page.goto(`${base}/#logbook`);
+  await page.locator(".journal-view[data-motion='open']").waitFor();
   await page.waitForTimeout(1000);
-  await sample("boardIdle");
-  const rect = await page
-    .getByRole("button", { name: "Slide the hanging basketball", exact: true })
-    .boundingBox();
-  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
-  await page.mouse.down();
-  await sample("boardDrag", async () => {
-    for (let i = 0; i < 60; i++) {
-      await page.mouse.move(
-        rect.x + rect.width / 2 + Math.sin(i * 0.2) * 25,
-        rect.y + rect.height / 2,
-      );
-      await page.waitForTimeout(50);
-    }
-  });
-  await page.mouse.up();
+  await sample("pageOpen");
   const output = process.env.OUTPUT || "artifacts/performance/rendering.json";
   await mkdir("artifacts/performance", { recursive: true });
   await writeFile(output, JSON.stringify(report, null, 2));
