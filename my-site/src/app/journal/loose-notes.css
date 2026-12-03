@@ -5,17 +5,15 @@
   max-width: 1180px;
   color: #292e32;
   font-family: var(--font-hand), cursive;
-  background: #faf9ef;
-  background-image: repeating-linear-gradient(
-    transparent 0 35px,
-    #8a9aa51c 35px 36px
-  );
+  background-color: #faf9ef;
+  background-image: var(--ruling);
+  background-position: 0 var(--rule-shift);
 }
 .about-page {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: start;
-  padding: 45px 35px 90px;
+  padding: var(--rule) 35px calc(var(--rule) * 2);
 }
 .about-copy {
   grid-column: 2 / 8;
@@ -24,14 +22,15 @@
   z-index: 1;
 }
 .about-name {
-  margin: 0 0 6px;
+  margin: 0;
   font:
-    400 38px/1.2 var(--font-display),
+    400 38px / var(--rule) var(--font-display),
     cursive;
 }
 .about-rule {
+  display: block;
   width: 190px;
-  height: 18px;
+  height: var(--rule);
   margin-left: -12px;
   fill: none;
   stroke: #155eaf;
@@ -40,9 +39,9 @@
 }
 .about-lead {
   max-width: 30ch;
-  margin: 45px 0 30px 8%;
+  margin: var(--rule) 0 var(--rule) 8%;
   font-size: 25px;
-  line-height: 1.55;
+  line-height: var(--rule);
 }
 .about-highlight {
   background: linear-gradient(
@@ -54,22 +53,23 @@
 }
 .about-bio {
   max-width: 34ch;
-  margin: 40px 0 0 2%;
+  margin: var(--rule) 0 0 2%;
   font-size: 23px;
-  line-height: 1.6;
+  line-height: var(--rule);
 }
 .about-bio p {
-  margin: 0 0 24px;
+  margin: 0;
 }
 .about-bio p + p {
-  margin: 25px 0 0 12%;
+  margin: var(--rule) 0 0 12%;
   color: #155eaf;
 }
 .about-writing {
-  display: inline-block;
-  margin: 50px 0 0 22%;
-  padding: 8px 0;
+  display: block;
+  width: fit-content;
+  margin: calc(var(--rule) * 2) 0 0 22%;
   font-size: 23px;
+  line-height: var(--rule);
   color: #155eaf;
   text-decoration: underline;
   text-underline-offset: 6px;
@@ -88,7 +88,7 @@
   grid-column: 9 / 13;
   grid-row: 1;
   position: relative;
-  margin: 100px 0 0 -5%;
+  margin: calc(var(--rule) * 3) 0 0 -5%;
 }
 .about-sunset {
   position: relative;
@@ -122,37 +122,8 @@
   object-fit: cover;
   object-position: 35% 42%;
 }
-.about-cloud {
-  position: absolute;
-  width: 41%;
-  top: -70px;
-  left: 55%;
-  fill: none;
-  stroke: #155eaf;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.about-arrow {
-  position: absolute;
-  width: 40px;
-  height: 75px;
-  left: -60px;
-  top: 36%;
-  fill: none;
-  stroke: #8650a0;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.about-sun-drawing {
-  position: absolute;
-  width: 78px;
-  height: 78px;
-  top: 24px;
-  right: 20%;
-  color: #292e32;
-}
 .vibes-page {
-  padding: 40px 55px 75px;
+  padding: var(--rule) 55px calc(var(--rule) * 2);
 }
 .vibes-header {
   margin-left: 7%;
@@ -160,115 +131,62 @@
 .vibes-title {
   margin: 0;
   font:
-    400 36px/1.2 var(--font-display),
+    400 36px / var(--rule) var(--font-display),
     cursive;
 }
 .vibes-letter-scene {
   position: relative;
-  margin: 45px auto 0;
+  margin: calc(var(--rule) * 2) auto 0;
   max-width: 1000px;
 }
 .vibes-letter {
   position: relative;
-  padding: 15px 0 50px;
+  padding: 0 0 var(--rule);
 }
 .vibes-paragraph {
   font-size: 24px;
-  line-height: 1.65;
+  line-height: var(--rule);
 }
 .vibes-memory {
   width: 70%;
-  margin: 0 0 60px 22%;
+  margin: 0 0 calc(var(--rule) * 2) 22%;
 }
 .vibes-earth-story {
   width: 66%;
-  margin: 0 0 70px 7%;
-  color: #155eaf;
+  margin: 0 0 calc(var(--rule) * 2) 7%;
 }
 .vibes-future {
   width: 48%;
-  margin: 0 0 35px 32%;
+  margin: 0 0 var(--rule) 32%;
 }
 .vibes-earth-words {
-  color: #292e32;
   background: #b5dfa488;
   box-shadow:
     3px 0 #b5dfa488,
     -3px 0 #b5dfa488;
 }
 .vibes-signature {
-  margin: 35px 0 0 70%;
+  margin: var(--rule) 0 0 70%;
   font:
-    400 28px/1.3 var(--font-display),
+    400 28px / var(--rule) var(--font-display),
     cursive;
-  color: #155eaf;
 }
 .vibes-plane {
   position: absolute;
   width: 155px;
   left: 0;
   top: 100px;
-  color: #155eaf;
-}
-.vibes-world-drawing {
-  position: absolute;
-  width: 165px;
-  right: 0;
-  top: 390px;
-  rotate: 7deg;
-}
-.vibes-places {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.vibes-place {
-  position: absolute;
-  width: 140px;
-  padding: 4px;
-}
-.vibes-place-name {
-  display: block;
-  font-size: 24px;
-  line-height: 1.2;
-  color: #8650a0;
-}
-.vibes-place-note {
-  display: block;
-  margin-top: 5px;
-  font-size: 17px;
-  line-height: 1.3;
-}
-.vibes-place-0 {
-  left: -1%;
-  top: -10px;
-}
-.vibes-place-1 {
-  right: -1%;
-  top: 42%;
-}
-.vibes-place-2 {
-  left: 0;
-  top: 72%;
-}
-.vibes-place-3 {
-  right: -2%;
-  top: 82%;
-}
-.vibes-place-4 {
-  left: 6%;
-  bottom: 3%;
 }
 @media (max-width: 950px) {
   .about-page {
-    padding: 35px 25px 80px;
+    padding: var(--rule) 25px calc(var(--rule) * 2);
   }
   .about-copy {
     grid-column: 1 / 8;
   }
   .about-photos {
     grid-column: 9 / 13;
-    margin-top: 150px;
+    margin-top: calc(var(--rule) * 4);
   }
   .about-lead {
     font-size: 24px;
@@ -283,78 +201,44 @@
   .vibes-paragraph {
     font-size: 22px;
   }
-  .vibes-places {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 28px 8%;
-    margin-top: 40px;
-  }
-  .vibes-place {
-    position: static;
-    width: 25%;
-  }
-  .vibes-place:nth-child(even) {
-    margin-top: 25px;
-  }
-  .vibes-place-name {
-    font-size: 22px;
-  }
   .vibes-plane {
     width: 120px;
-  }
-  .vibes-world-drawing {
-    width: 130px;
-    top: 410px;
   }
 }
 @media (max-width: 650px) {
   .about-page {
     display: flex;
     flex-direction: column;
-    padding: 28px 24px 85px;
+    padding: var(--rule) 24px calc(var(--rule) * 2);
   }
   .about-name {
     font-size: 33px;
   }
   .about-lead {
-    margin: 48px 0 30px 7%;
+    margin: calc(var(--rule) * 2) 0 var(--rule) 7%;
     font-size: 24px;
   }
   .about-bio {
-    margin: 35px 0 0;
+    margin: var(--rule) 0 0;
     font-size: 22px;
   }
   .about-bio p + p {
     margin-left: 10%;
   }
   .about-writing {
-    margin: 24px 0 0 14%;
+    margin: var(--rule) 0 0 14%;
     font-size: 22px;
   }
   .about-photos {
     width: 66%;
-    margin: 90px 2% 0 auto;
-  }
-  .about-sun-drawing {
-    width: 60px;
-    height: 60px;
-    right: 15%;
-    top: 34px;
+    margin: calc(var(--rule) * 3) 2% 0 auto;
   }
   .about-portrait {
     width: 56%;
     left: -36%;
   }
-  .about-cloud {
-    width: 40%;
-    top: -45px;
-  }
-  .about-arrow {
-    display: none;
-  }
   .vibes-page {
-    padding: 28px 24px 55px;
+    padding: var(--rule) 24px calc(var(--rule) * 2);
   }
   .vibes-header {
     margin-left: 0;
@@ -363,26 +247,25 @@
     font-size: 32px;
   }
   .vibes-letter-scene {
-    margin-top: 36px;
+    margin-top: var(--rule);
   }
   .vibes-letter {
     padding: 0;
   }
   .vibes-paragraph {
     font-size: 22px;
-    line-height: 1.65;
   }
   .vibes-memory {
     width: 92%;
-    margin: 0 0 20px 8%;
+    margin: 0 0 var(--rule) 8%;
   }
   .vibes-earth-story {
     width: 94%;
-    margin: 0 0 20px;
+    margin: 0 0 var(--rule);
   }
   .vibes-future {
     width: 86%;
-    margin: 0 0 30px 14%;
+    margin: 0 0 var(--rule) 14%;
   }
   .vibes-signature {
     margin-left: 60%;
@@ -391,35 +274,8 @@
   .vibes-plane {
     position: static;
     display: block;
-    width: 120px;
-    margin: 0 0 35px 10%;
-  }
-  .vibes-world-drawing {
-    position: static;
-    display: block;
-    width: 120px;
-    margin: 5px 5% 35px auto;
-  }
-  .vibes-places {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 28px 8%;
-    margin-top: 65px;
-    padding-bottom: 20px;
-  }
-  .vibes-place {
-    position: static;
-    width: 42%;
-    padding: 0;
-  }
-  .vibes-place:nth-child(even) {
-    margin-top: 25px;
-  }
-  .vibes-place:nth-child(3) {
-    margin-left: 9%;
-  }
-  .vibes-place:nth-child(4) {
-    width: 35%;
+    width: auto;
+    height: calc(var(--rule) * 2);
+    margin: 0 0 var(--rule) 10%;
   }
 }

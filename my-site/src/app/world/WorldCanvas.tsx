@@ -244,6 +244,37 @@ function Atmosphere({ sun }: { sun: THREE.Vector3 }) {
   );
 }
 
+// Lights the side of the globe facing the viewer so night-side terrain keeps
+// its shape; the sun light alone decides where day and night fall.
+function CameraFill() {
+  const light = useRef<THREE.DirectionalLight>(null);
+  useFrame(({ camera }) => light.current?.position.copy(camera.position));
+  return <directionalLight ref={light} intensity={0.6} color="#fff6e8" />;
+}
+
+// Tints the CSS sky behind the canvas by how much of the visible face of the
+// globe is in daylight, so the backdrop agrees with the live sun.
+function SkyTint({ sun }: { sun: THREE.Vector3 }) {
+  const view = useMemo(() => new THREE.Vector3(), []);
+  const last = useRef({ day: -1, dusk: -1 });
+  useFrame(({ camera, gl }) => {
+    const stage = gl.domElement.closest<HTMLElement>(".world-stage");
+    if (!stage || sun.lengthSq() === 0) return;
+    const facing = view.copy(camera.position).normalize().dot(sun);
+    const day = THREE.MathUtils.smoothstep(facing, -0.35, 0.35);
+    const dusk = Math.exp(-((facing / 0.3) ** 2));
+    if (
+      Math.abs(day - last.current.day) < 0.01 &&
+      Math.abs(dusk - last.current.dusk) < 0.01
+    )
+      return;
+    last.current = { day, dusk };
+    stage.style.setProperty("--sky-day", day.toFixed(3));
+    stage.style.setProperty("--sky-dusk", dusk.toFixed(3));
+  });
+  return null;
+}
+
 function WorldScene(props: Props & { economy: boolean }) {
   const {
     mode,
@@ -287,7 +318,7 @@ function WorldScene(props: Props & { economy: boolean }) {
     );
     const horizontal =
       2 * Math.atan((Math.tan(vertical / 2) * size.width) / size.height);
-    return (EARTH_RADIUS / Math.sin(Math.min(vertical, horizontal) / 2)) * 1.23;
+    return (EARTH_RADIUS / Math.sin(Math.min(vertical, horizontal) / 2)) * 1.12;
   }, [camera, size.width, size.height]);
   const scratch = useMemo(
     () => ({
@@ -547,8 +578,9 @@ function WorldScene(props: Props & { economy: boolean }) {
   });
   return (
     <>
-      <ambientLight intensity={0.5} color="#ffffff" />
-      <hemisphereLight args={["#e7f2ff", "#c3d3df", 0.22]} />
+      <ambientLight intensity={0.85} color="#ffffff" />
+      <hemisphereLight args={["#fff1d6", "#e6d8bf", 0.35]} />
+      <CameraFill />
       <directionalLight
         ref={sunlight}
         position={[100, 50, 70]}
@@ -573,6 +605,7 @@ function WorldScene(props: Props & { economy: boolean }) {
         onInspect={props.onInspect}
       />
       <Atmosphere sun={scratch.sun} />
+      <SkyTint sun={scratch.sun} />
       <NightLights
         sun={scratch.sun}
         paused={paused}
@@ -620,7 +653,12 @@ const WorldCanvas = memo(function WorldCanvas(props: Props) {
       shadows
       dpr={[1, economy ? 1 : 1.6]}
       camera={{ position: [-33, 55, 60], fov: 42, near: 0.1, far: 500 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      gl={{
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+        toneMapping: THREE.NeutralToneMapping,
+      }}
       fallback={
         <span>3D is unavailable. All field notes are available below.</span>
       }

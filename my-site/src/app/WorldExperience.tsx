@@ -13,6 +13,7 @@ import { useFlightWind } from "./world/useFlightWind";
 import { useReducedMotionPreference } from "./useReducedMotionPreference";
 import { usePageVisibility } from "./usePageVisibility";
 import "./world-presentation.css";
+import "./sheet-motion.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -22,7 +23,6 @@ import {
   RotateCcw,
   Volume2,
   VolumeX,
-  X,
 } from "lucide-react";
 import {
   emptyInput,
@@ -37,17 +37,19 @@ const WorldCanvas = dynamic(() => import("./world/WorldCanvas"), {
   ssr: false,
 });
 const AboutPage = dynamic(() => import("./journal/AboutPage"));
-const AdventurePage = dynamic(() => import("./journal/AdventurePage"));
+const LogbookPage = dynamic(() => import("./journal/LogbookPage"));
 const ProjectsPage = dynamic(() => import("./journal/ProjectsPage"));
 const CareerPage = dynamic(() => import("./journal/CareerPage"));
 const VibesPage = dynamic(() => import("./journal/VibesPage"));
 const pages = {
   about: AboutPage,
-  adventure: AdventurePage,
+  logbook: LogbookPage,
   projects: ProjectsPage,
   career: CareerPage,
   vibes: VibesPage,
 };
+
+type SheetMotion = "entering" | "open" | "closing";
 
 export default function WorldExperience() {
   const router = useRouter();
@@ -68,26 +70,31 @@ export default function WorldExperience() {
     landed: false,
   });
   const [entered, setEntered] = useState(false);
-  const [notesOpen, setNotesOpen] = useState(false);
-  const notesMenu = useRef<HTMLElement>(null);
-  const notesButton = useRef<HTMLButtonElement>(null);
+  const worldMain = useRef<HTMLElement>(null);
   const input = useRef(emptyInput());
   const journal = useRef<HTMLDivElement>(null);
-  const journalCloseButton = useRef<HTMLButtonElement>(null);
+  const journalBackButton = useRef<HTMLButtonElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const reducedMotion = useReducedMotionPreference();
   const visible = usePageVisibility();
   const activePlace = places.find(
     (place) => place.id === (mode === "inspect" ? inspected : status.nearest),
   )!;
-  const Page = page ? pages[page] : null;
+  const [shownPage, setShownPage] = useState<PageId | null>(null);
+  const [sheetMotion, setSheetMotion] = useState<SheetMotion>("open");
+  const [previousPage, setPreviousPage] = useState<PageId | null>(null);
+  if (page !== previousPage) {
+    setPreviousPage(page);
+    if (page) {
+      setShownPage(page);
+      setSheetMotion("entering");
+    } else if (shownPage) {
+      setSheetMotion("closing");
+    }
+  }
+  const Page = shownPage ? pages[shownPage] : null;
   const wind = useFlightWind(
-    mode === "flying" &&
-      ready &&
-      entered &&
-      !status.landed &&
-      !page &&
-      !notesOpen,
+    mode === "flying" && ready && entered && !status.landed && !page,
     status.speed,
   );
   const activateWind = wind.activate;
@@ -109,25 +116,27 @@ export default function WorldExperience() {
           document.activeElement instanceof HTMLElement &&
           document.activeElement !== document.body
             ? document.activeElement
-            : notesButton.current;
+            : worldMain.current;
       } else if (!lastFocus.current) {
-        lastFocus.current = notesButton.current;
+        lastFocus.current = worldMain.current;
       }
       router.push(
         next ? `#${next}` : window.location.pathname + window.location.search,
         { scroll: false },
       );
       setPage(next);
-      setNotesOpen(false);
     },
     [router],
   );
   useEffect(() => {
     const restore = () => {
-      const id = window.location.hash.slice(1);
+      let id = window.location.hash.slice(1);
+      if (id === "adventure") {
+        id = "logbook";
+        window.history.replaceState(null, "", "#logbook");
+      }
       const next = places.find((place) => place.id === id)?.id || null;
       setPage(next);
-      setNotesOpen(false);
     };
     restore();
     window.addEventListener("popstate", restore);
@@ -141,16 +150,31 @@ export default function WorldExperience() {
     input.current = emptyInput();
     if (page) {
       journal.current?.scrollTo(0, 0);
-      journalCloseButton.current?.focus({ preventScroll: true });
-    } else if (lastFocus.current) {
-      const target = notesMenu.current?.contains(lastFocus.current)
-        ? notesButton.current
-        : lastFocus.current;
-      target?.focus({ preventScroll: true });
+      journalBackButton.current?.focus({ preventScroll: true });
+    } else {
+      lastFocus.current?.focus({ preventScroll: true });
     }
   }, [page]);
+  useEffect(() => {
+    if (sheetMotion !== "closing") return;
+    // Animations can be throttled in a hidden tab, so don't rely on animationend.
+    const timer = window.setTimeout(() => setShownPage(null), 700);
+    return () => window.clearTimeout(timer);
+  }, [sheetMotion]);
+  const endSheetAnimation = (event: React.AnimationEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return;
+    if (
+      sheetMotion === "entering" &&
+      ["sheet-arrive", "fade-in"].includes(event.animationName)
+    )
+      setSheetMotion("open");
+    if (
+      sheetMotion === "closing" &&
+      ["sheet-leave", "fade-out"].includes(event.animationName)
+    )
+      setShownPage(null);
+  };
   const inspect = useCallback((id: PageId) => {
-    setNotesOpen(false);
     input.current = emptyInput();
     setInspected(id);
     setMode("inspect");
@@ -174,20 +198,6 @@ export default function WorldExperience() {
     );
     return () => window.clearTimeout(timer);
   }, [ready, failed, reducedMotion]);
-  useEffect(() => {
-    if (!notesOpen) return;
-    notesMenu.current?.querySelector<HTMLButtonElement>(".note-open")?.focus();
-    const dismiss = (event: PointerEvent) => {
-      if (
-        event.target instanceof Node &&
-        !notesMenu.current?.contains(event.target) &&
-        !notesButton.current?.contains(event.target)
-      )
-        setNotesOpen(false);
-    };
-    document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
-  }, [notesOpen]);
   useEffect(() => {
     const keys: Record<string, keyof ReturnType<typeof emptyInput>> = {
       KeyW: "forward",
@@ -214,11 +224,6 @@ export default function WorldExperience() {
       )
         return;
       if (event.key === "Escape") {
-        if (notesOpen) {
-          setNotesOpen(false);
-          notesButton.current?.focus();
-          return;
-        }
         if (page) navigate(null);
         else if (mode !== "overview") {
           setMode("overview");
@@ -226,9 +231,16 @@ export default function WorldExperience() {
         }
         return;
       }
-      if (page || notesOpen || !entered) return;
+      if (page || !entered) return;
       if (keys[event.code] && !failed) {
         event.preventDefault();
+        // A link or button left focused from an earlier click would otherwise
+        // take the next Enter instead of the place being flown over.
+        if (
+          document.activeElement instanceof HTMLElement &&
+          document.activeElement.closest("button,a")
+        )
+          worldMain.current?.focus({ preventScroll: true });
         if (!event.repeat) activateWind();
         input.current[keys[event.code]] = true;
         if (mode !== "flying") {
@@ -275,7 +287,6 @@ export default function WorldExperience() {
     inspect,
     navigate,
     status.nearest,
-    notesOpen,
     entered,
     activateWind,
   ]);
@@ -310,9 +321,6 @@ export default function WorldExperience() {
     <div
       className={`world-app ${page ? "has-journal" : ""} ${entered || failed ? "world-entered" : "world-opening"}`}
     >
-      <button className="skip-link" onClick={() => setNotesOpen(true)}>
-        Skip to Explore
-      </button>
       <header className="site-header">
         <button
           className="wordmark"
@@ -324,28 +332,15 @@ export default function WorldExperience() {
             isaac&apos;s world<span className="wordmark-period">.</span>
           </span>
         </button>
-        <div className="header-tools">
-          <button
-            ref={notesButton}
-            className="notes-toggle"
-            aria-expanded={notesOpen}
-            aria-controls="field-notes"
-            onClick={() => setNotesOpen((current) => !current)}
-          >
-            <GlobeDrawing /> Explore
-          </button>
-          <button
-            className="icon-button"
-            onClick={wind.toggle}
-            aria-label={wind.enabled ? "Mute wind" : "Enable wind"}
-            aria-pressed={wind.enabled}
-          >
-            {wind.enabled ? <Volume2 size={19} /> : <VolumeX size={19} />}
-          </button>
-        </div>
       </header>
 
-      <main className="world-main" aria-label="Isaac's World" inert={!!page}>
+      <main
+        ref={worldMain}
+        tabIndex={-1}
+        className="world-main"
+        aria-label="Isaac's World"
+        inert={!!page}
+      >
         <h1 className="sr-only">Isaac&apos;s World</h1>
         {!page && !failed && (
           <div className="atlas-opening" aria-hidden={entered} role="status">
@@ -364,7 +359,7 @@ export default function WorldExperience() {
               <WorldCanvas
                 mode={mode}
                 inspected={inspected}
-                paused={!!page || notesOpen || !visible}
+                paused={!!page || !visible}
                 reducedMotion={!!reducedMotion}
                 input={input}
                 command={command}
@@ -388,6 +383,17 @@ export default function WorldExperience() {
                 <br />
                 Every page is still here to explore.
               </p>
+              <nav className="fallback-pages" aria-label="Pages">
+                {places.map((place) => (
+                  <button
+                    key={place.id}
+                    className="text-button"
+                    onClick={() => navigate(place.id)}
+                  >
+                    {place.title} <ArrowUpRight size={15} />
+                  </button>
+                ))}
+              </nav>
               <button
                 className="text-button"
                 onClick={async () => {
@@ -411,6 +417,24 @@ export default function WorldExperience() {
             <button className="text-button" onClick={fly} disabled={!entered}>
               Take flight <WanderingArrowDrawing className="flight-arrow" />
             </button>
+            <div className="globe-visits">
+              <span className="globe-visits-label">or visit</span>
+              <div className="globe-visits-links">
+                {places.map((place) => (
+                  <button
+                    key={place.id}
+                    onClick={() => inspect(place.id)}
+                    disabled={!entered}
+                  >
+                    {place.city}
+                    <span className="globe-visit-dot"> · </span>
+                    <span className="globe-visit-page">
+                      {place.title.toLowerCase()}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         )}
         {mode !== "overview" && !failed && (
@@ -438,7 +462,7 @@ export default function WorldExperience() {
                   <kbd className="page-shortcut">Enter</kbd>
                 )}
               </button>
-              {mode === "inspect" && activePlace.id === "adventure" && (
+              {mode === "inspect" && activePlace.id === "logbook" && (
                 <button
                   className="landing-button"
                   onClick={() =>
@@ -514,6 +538,16 @@ export default function WorldExperience() {
             )}
           </>
         )}
+        {!failed && (
+          <button
+            className="icon-button sound-toggle"
+            onClick={wind.toggle}
+            aria-label={wind.enabled ? "Mute wind" : "Enable wind"}
+            aria-pressed={wind.enabled}
+          >
+            {wind.enabled ? <Volume2 size={19} /> : <VolumeX size={19} />}
+          </button>
+        )}
         <output
           className="sr-only"
           aria-label="Flight status"
@@ -528,85 +562,23 @@ export default function WorldExperience() {
         </output>
       </main>
 
-      <nav
-        id="field-notes"
-        ref={notesMenu}
-        className="field-notes"
-        aria-label="Explore"
-        hidden={!notesOpen}
-      >
-        <div className="notes-menu-heading">
-          <span>a few places, a few stories.</span>
-          <button
-            className="icon-button"
-            aria-label="Close Explore"
-            onClick={() => {
-              setNotesOpen(false);
-              notesButton.current?.focus();
-            }}
-          >
-            <X size={17} />
-          </button>
-        </div>
-        {places.map((place) => (
-          <div
-            key={place.id}
-            className="notes-menu-place"
-            aria-current={page === place.id ? "page" : undefined}
-          >
-            <button
-              className="note-open"
-              onClick={() => navigate(place.id)}
-              aria-label={`Open ${place.title}`}
-            >
-              <span>
-                {place.title} <ArrowUpRight size={15} />
-              </span>
-              <small>{place.city}</small>
-            </button>
-          </div>
-        ))}
-        <details className="globe-visits">
-          <summary>Visit a place on the globe</summary>
-          <div>
-            {places.map((place) => (
-              <button
-                key={place.id}
-                className="text-button"
-                onClick={() => {
-                  if (page) navigate(null);
-                  inspect(place.id);
-                }}
-                aria-label={`Inspect ${place.city}`}
-                disabled={failed || !ready}
-              >
-                <Compass size={14} /> {place.city}
-              </button>
-            ))}
-          </div>
-        </details>
-      </nav>
-
-      {page && Page && (
+      {shownPage && Page && (
         <div
-          key={page}
+          key={shownPage}
           ref={journal}
-          className={`journal-view journal-${page}`}
+          className={`journal-view journal-${shownPage}`}
+          data-motion={sheetMotion}
+          inert={sheetMotion === "closing"}
+          onAnimationEnd={endSheetAnimation}
         >
+          <span className="journal-roll" aria-hidden="true" />
           <div className="journal-toolbar">
             <button
-              ref={journalCloseButton}
+              ref={journalBackButton}
               className="text-button journal-back"
               onClick={() => navigate(null)}
             >
               <ArrowLeft size={16} /> Back to the world
-            </button>
-            <button
-              className="journal-close"
-              onClick={() => navigate(null)}
-              aria-label="Close page"
-            >
-              close <X size={17} />
             </button>
           </div>
           <main className="journal-content">

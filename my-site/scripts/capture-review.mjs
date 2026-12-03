@@ -6,8 +6,8 @@ const folder = "artifacts/review";
 await mkdir(folder, { recursive: true });
 const pages = {
   about: "Isaac Sun",
-  adventure: "A little further out.",
-  projects: "Things I'm building.",
+  logbook: "Logbook",
+  projects: "Things I've built",
   career: "the road so far",
   vibes: "i wanted to fly.",
 };
@@ -15,7 +15,7 @@ for (const [engine, launcher] of Object.entries({ chromium, webkit })) {
   const browser = await launcher.launch();
   try {
     for (const [device, viewport] of Object.entries({
-      desktop: { width: 1440, height: 1000 },
+      desktop: { width: 1512, height: 809 },
       phone: { width: 390, height: 844 },
     })) {
       const page = await browser.newPage({
@@ -39,10 +39,7 @@ for (const [engine, launcher] of Object.entries({ chromium, webkit })) {
         await page
           .getByRole("heading", { name: heading, exact: true })
           .waitFor();
-        await page.waitForFunction(() => {
-          const element = document.querySelector(".journal-view");
-          return element && getComputedStyle(element).opacity === "1";
-        });
+        await page.locator('.journal-view[data-motion="open"]').waitFor();
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({
           path: `${folder}/${engine}-${device}-${id}.png`,

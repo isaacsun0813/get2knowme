@@ -8,6 +8,13 @@
   --line: #b8c1bd;
   --sky: #dde8e7;
   --accent: #bd653e;
+  --rule: 36px;
+  --ruling: repeating-linear-gradient(
+    transparent 0 calc(var(--rule) - 1px),
+    #8a9aa51c calc(var(--rule) - 1px) var(--rule)
+  );
+  /* Moves the ruling down so text baselines sit just above each line. */
+  --rule-shift: 0px;
   color-scheme: light;
 }
 * {
@@ -89,6 +96,22 @@ svg {
 }
 .skip-link:focus {
   top: 10px;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 .world-app {
   min-height: 100svh;
@@ -302,7 +325,6 @@ kbd {
   box-shadow: none;
 }
 .journal-view {
-  animation: journal-enter 0.22s ease-out;
   position: fixed;
   inset: 100px 0 128px;
   z-index: 20;
@@ -312,39 +334,18 @@ kbd {
   scrollbar-color: #c2c7b9 transparent;
   scrollbar-width: thin;
 }
-@keyframes journal-enter {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 .journal-toolbar {
   position: sticky;
   top: 0;
   z-index: 15;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 15px 5vw 10px;
-  background: linear-gradient(var(--paper) 80%, transparent);
-}
-.journal-close {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px;
-  font-size: 15px;
-  min-height: 40px;
-}
-.journal-close:hover {
-  transform: rotate(-4deg);
+  justify-content: flex-start;
+  padding: 6px 5vw 0;
+  background: linear-gradient(var(--paper) 70%, transparent);
 }
 .journal-content {
-  min-height: calc(100% - 66px);
+  min-height: calc(100% - 44px);
 }
 .has-journal {
   background: var(--paper);
@@ -375,6 +376,9 @@ kbd {
   }
 }
 @media (max-width: 700px) {
+  :root {
+    --rule: 32px;
+  }
   .site-header {
     height: 78px;
     padding: 0 5vw;
@@ -410,16 +414,13 @@ kbd {
     inset: 78px 0 120px;
   }
   .journal-toolbar {
-    padding: 9px 5vw;
+    padding: 6px 5vw 0;
   }
   .journal-back {
     font-size: 11px;
   }
-  .journal-close {
-    font-size: 13px;
-  }
   .journal-content {
-    min-height: calc(100% - 55px);
+    min-height: calc(100% - 38px);
   }
   .flight-topline {
     top: 10px;

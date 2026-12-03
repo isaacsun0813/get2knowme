@@ -43,16 +43,15 @@ for (const [name, viewport] of Object.entries({
       page.locator('canvas[data-scene="isaacs-world"]'),
     ).toHaveAttribute("data-camera-travel", "idle");
     await page.screenshot({ path: info.outputPath(`${name}-flight.png`) });
-    await page.getByRole("button", { name: "Explore", exact: true }).tap();
-    await expect(
-      page.getByRole("button", { name: "Inspect Zurich" }),
-    ).toBeHidden();
+    await page.getByRole("button", { name: "Back to the world" }).tap();
+    await page.getByRole("button", { name: /^San Francisco · / }).tap();
     await page
+      .locator(".place-actions")
       .getByRole("button", { name: "Open Projects", exact: true })
       .tap();
     await expect(page).toHaveURL(/#projects$/);
     await expect(
-      page.getByRole("heading", { name: "Things I'm building." }),
+      page.getByRole("heading", { name: "Things I've built" }),
     ).toBeVisible();
     await page.screenshot({ path: info.outputPath(`${name}-projects.png`) });
     expect(
@@ -61,10 +60,17 @@ for (const [name, viewport] of Object.entries({
         vertical: document.documentElement.scrollHeight > innerHeight,
       })),
     ).toEqual({ horizontal: false, vertical: false });
-    await page.getByRole("button", { name: "Close page", exact: true }).tap();
-    await expect(
-      page.getByRole("button", { name: "Explore", exact: true }),
-    ).toBeFocused();
+    await page
+      .locator(".journal-view")
+      .getByRole("button", { name: "Back to the world", exact: true })
+      .tap();
+    // Chromium focuses a tapped button and WebKit does not, so focus returns
+    // to the Open button or, failing that, to the globe.
+    expect(
+      await page.evaluate(() =>
+        document.activeElement?.matches(".world-main, .place-actions button"),
+      ),
+    ).toBe(true);
     expect(errors).toEqual([]);
   });
 }
