@@ -1,0 +1,118 @@
+.places-map {
+  position: absolute;
+  z-index: 6;
+  right: max(16px, 4vw);
+  bottom: max(24px, env(safe-area-inset-bottom));
+  width: min(600px, 90vw);
+  padding: 14px 16px 0;
+  color: var(--ink);
+  background: var(--ruling) #faf9ef;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px 11px 5px 9px;
+  transform-origin: 90% 100%;
+  animation: map-open 180ms cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.places-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.places-map ul {
+  position: absolute;
+  inset: 14px 16px 58px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.map-simple {
+  display: block;
+  height: 44px;
+  font-size: 19px;
+  line-height: 40px;
+  text-align: center;
+  text-decoration: underline;
+}
+.map-place {
+  position: absolute;
+  width: max-content;
+  translate: -50% 12px;
+}
+.map-place button {
+  display: block;
+  min-height: 44px;
+  padding: 3px 9px 4px;
+  line-height: 1.05;
+  text-align: center;
+  background: #faf9ef;
+  border: 1.5px solid var(--ink);
+  border-radius: 9px 6px 11px 7px;
+  transition: transform 120ms;
+}
+.map-place button:hover {
+  background: #f8edb9;
+}
+.map-place button:active {
+  transform: scale(0.95);
+}
+.map-page {
+  display: block;
+  font-family: var(--font-display), cursive;
+  font-size: 21px;
+}
+.map-city {
+  font-size: 15px;
+}
+.map-place-projects {
+  translate: -58% calc(-100% - 12px);
+}
+.map-place-about {
+  translate: -52% 14px;
+}
+.map-place-career {
+  translate: 14px -50%;
+}
+.map-place-logbook {
+  translate: -30% 12px;
+}
+.map-place-vibes {
+  translate: -55% 12px;
+}
+@keyframes map-open {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@media (max-width: 700px) {
+  .places-map {
+    right: 5vw;
+    padding: 8px 8px 0;
+  }
+  .places-map ul {
+    inset: 8px 8px 52px;
+  }
+  .places-map svg {
+    height: 230px;
+  }
+  .map-place-career {
+    translate: 2px calc(-100% - 9px);
+  }
+  .map-place-projects {
+    translate: -50% calc(-100% - 11px);
+  }
+  .map-page {
+    font-size: 18px;
+  }
+  .map-city {
+    font-size: 14px;
+  }
+  .map-place button {
+    padding: 3px 6px 4px;
+  }
+}
+@media (max-height: 500px) {
+  .places-map {
+    width: min(500px, 62vw);
+    bottom: 10px;
+  }
+}

@@ -43,13 +43,17 @@ Run `npm run format` after editing to apply the shared formatting rules.
 
 Night-light positions are generated ahead of time from the original Earth geometry
 and the shared landmark data. After changing either, run `npm run build:night-lights`.
+The browser downloads `public/models/earth.glb`, which `npm run build:earth` makes from
+the full Blender export in `models-source/` by dropping globes that are never shown.
 `check:night-lights` detects a stale binary; browsers only load the 98 kB result,
 then apply the live sun and shimmer shaders.
 
 ## Source map
 
 - `src/app/WorldExperience.tsx`: navigation, world/journal shell, input, sound.
-- `src/app/Modal.tsx`: native dialogs with shared opening, Escape and backdrop behavior.
+- `src/app/HomeControls.tsx`, `PlacesMap.tsx`: flight keys, corner map, simple-version offer.
+- `src/app/simple/`: every page as one plain page, without the globe.
+- `src/app/site.ts`, `robots.ts`, `sitemap.ts`: address and search engine settings.
 - `src/app/SceneErrorBoundary.tsx`: isolates globe rendering failures.
 - `src/app/ExplorationGuide.tsx`: exploration instructions and help dialog.
 - `src/app/world/WorldCanvas.tsx`: scene, GLB loading, lighting, inspection and landing.
@@ -78,7 +82,7 @@ no soundtrack or served music file.
 
 See [review notes](../docs/redesign/REVIEW.md) for what to try and the remaining
 provisional choices, and [the toolkit](../docs/redesign/TOOLKIT.md) for research.
-This preview sets `noindex`; review that setting when publication is authorized.
+Search engines may index the site; `/simple` holds the full text for them.
 
 About and Vibes share `src/app/journal/loose-notes.css` for upright handwriting,
 uneven prose placement and inline drawings.

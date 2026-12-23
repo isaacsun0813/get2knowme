@@ -13,8 +13,8 @@ dev server reloads the page.
 
 Other text:
 
-- Page names and city names (header links, globe labels): `src/app/world/data.ts`
-- Logbook stops, their coordinates, photos and captions: `logbook.ts`
+- Page names and city names (map labels): `src/app/world/data.ts`
+- Logbook photos and captions: `logbook.ts`
 - Home screen lines ("a personal atlas", "Take flight"): `src/app/WorldExperience.tsx`
 
 Layout and styling stay in `src/app/journal/`. You shouldn't need to open those

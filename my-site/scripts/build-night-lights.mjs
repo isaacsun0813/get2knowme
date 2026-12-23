@@ -7,7 +7,7 @@ import ts from "typescript";
 const root = new URL("../", import.meta.url);
 const output = new URL("public/models/night-lights.bin", root);
 const [model, dataSource] = await Promise.all([
-  readFile(new URL("public/models/sickEarthFile3.glb", root)),
+  readFile(new URL("public/models/earth.glb", root)),
   readFile(new URL("src/app/world/data.ts", root), "utf8"),
 ]);
 const moduleURL = (source) =>

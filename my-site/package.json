@@ -16,6 +16,7 @@
     "inspect": "node scripts/inspect-site.mjs",
     "validate:models": "node scripts/validate-models.mjs",
     "review:capture": "node scripts/capture-review.mjs",
+    "build:earth": "node scripts/trim-earth.mjs",
     "build:night-lights": "node scripts/build-night-lights.mjs",
     "check:night-lights": "node scripts/build-night-lights.mjs --check",
     "format": "prettier --write src tests scripts playwright.config.ts next.config.ts",

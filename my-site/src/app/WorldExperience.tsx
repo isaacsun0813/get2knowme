@@ -1,25 +1,23 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { flushSync } from "react-dom";
 import SceneErrorBoundary from "./SceneErrorBoundary";
 import { supportsWebGL } from "./supportsWebGL";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  GliderDrawing,
-  GlobeDrawing,
-  WanderingArrowDrawing,
-} from "./InkDrawings";
+import { GliderDrawing, GlobeDrawing, TakeFlightDrawing } from "./InkDrawings";
 import { useFlightWind } from "./world/useFlightWind";
 import { useReducedMotionPreference } from "./useReducedMotionPreference";
 import { usePageVisibility } from "./usePageVisibility";
 import "./world-presentation.css";
 import "./sheet-motion.css";
+import PlacesMap from "./PlacesMap";
+import { FlightKeys, MapCorner } from "./HomeControls";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
-  Compass,
-  Maximize2,
   RotateCcw,
   Volume2,
   VolumeX,
@@ -27,7 +25,6 @@ import {
 import {
   emptyInput,
   places,
-  type FlightCommand,
   type FlightStatus,
   type PageId,
   type WorldMode,
@@ -55,30 +52,33 @@ export default function WorldExperience() {
   const router = useRouter();
   const [page, setPage] = useState<PageId | null>(null);
   const [mode, setMode] = useState<WorldMode>("overview");
-  const [inspected, setInspected] = useState<PageId>("about");
+  const [destination, setDestination] = useState<PageId>("about");
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [sceneKey, setSceneKey] = useState(0);
-  const [command, setCommand] = useState<FlightCommand>({
-    action: "takeoff",
-    sequence: 0,
-  });
+  const [takeoffs, setTakeoffs] = useState(0);
+  const [mapOpen, setMapOpen] = useState(false);
+  // Where to go back to when a page opened by the autopilot closes.
+  const returnMode = useRef<WorldMode>("overview");
   const [status, setStatus] = useState<FlightStatus>({
     position: [-11, 19, 22],
     speed: 0,
     nearest: "about",
     landed: false,
+    canLand: false,
   });
   const [entered, setEntered] = useState(false);
   const worldMain = useRef<HTMLElement>(null);
   const input = useRef(emptyInput());
+  // Mirrors the keyboard for the drawn keys; the scene reads the ref.
+  const [held, setHeld] = useState(emptyInput);
   const journal = useRef<HTMLDivElement>(null);
   const journalBackButton = useRef<HTMLButtonElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const reducedMotion = useReducedMotionPreference();
   const visible = usePageVisibility();
   const activePlace = places.find(
-    (place) => place.id === (mode === "inspect" ? inspected : status.nearest),
+    (place) => place.id === (mode === "gliding" ? destination : status.nearest),
   )!;
   const [shownPage, setShownPage] = useState<PageId | null>(null);
   const [sheetMotion, setSheetMotion] = useState<SheetMotion>("open");
@@ -88,13 +88,14 @@ export default function WorldExperience() {
     if (page) {
       setShownPage(page);
       setSheetMotion("entering");
+      setMapOpen(false);
     } else if (shownPage) {
       setSheetMotion("closing");
     }
   }
   const Page = shownPage ? pages[shownPage] : null;
   const wind = useFlightWind(
-    mode === "flying" && ready && entered && !status.landed && !page,
+    mode !== "overview" && ready && entered && !status.landed && !page,
     status.speed,
   );
   const activateWind = wind.activate;
@@ -103,6 +104,7 @@ export default function WorldExperience() {
       current.speed === next.speed &&
       current.nearest === next.nearest &&
       current.landed === next.landed &&
+      current.canLand === next.canLand &&
       current.position.every((value, index) => value === next.position[index])
         ? current
         : next,
@@ -150,8 +152,14 @@ export default function WorldExperience() {
     input.current = emptyInput();
     if (page) {
       journal.current?.scrollTo(0, 0);
-      journalBackButton.current?.focus({ preventScroll: true });
+      // Someone arriving straight at a page has not left anything to return to,
+      // so moving focus would only draw a ring around the back button.
+      if (navigator.userActivation?.hasBeenActive !== false)
+        journalBackButton.current?.focus({ preventScroll: true });
     } else {
+      setMode((current) =>
+        current === "gliding" ? returnMode.current : current,
+      );
       lastFocus.current?.focus({ preventScroll: true });
     }
   }, [page]);
@@ -174,11 +182,32 @@ export default function WorldExperience() {
     )
       setShownPage(null);
   };
-  const inspect = useCallback((id: PageId) => {
-    input.current = emptyInput();
-    setInspected(id);
-    setMode("inspect");
+  const visit = useCallback(
+    (id: PageId) => {
+      input.current = emptyInput();
+      setMapOpen(false);
+      setDestination(id);
+      activateWind();
+      setMode((current) => {
+        if (current !== "gliding") returnMode.current = current;
+        return "gliding";
+      });
+    },
+    [activateWind],
+  );
+  const arrive = useCallback(
+    () => navigate(destination),
+    [navigate, destination],
+  );
+  const closeMap = useCallback(() => {
+    // The map button is hidden while the map is open, so it has to be back on
+    // the page before it can take focus.
+    flushSync(() => setMapOpen(false));
+    worldMain.current
+      ?.querySelector<HTMLElement>("[data-map-toggle]")
+      ?.focus({ preventScroll: true });
   }, []);
+  const dismissMap = useCallback(() => setMapOpen(false), []);
   const sceneReady = useCallback(() => {
     setReady(true);
     setFailed(false);
@@ -224,7 +253,8 @@ export default function WorldExperience() {
       )
         return;
       if (event.key === "Escape") {
-        if (page) navigate(null);
+        if (mapOpen) closeMap();
+        else if (page) navigate(null);
         else if (mode !== "overview") {
           setMode("overview");
           input.current = emptyInput();
@@ -243,9 +273,8 @@ export default function WorldExperience() {
           worldMain.current?.focus({ preventScroll: true });
         if (!event.repeat) activateWind();
         input.current[keys[event.code]] = true;
-        if (mode !== "flying") {
-          setMode("flying");
-        }
+        if (!event.repeat) setHeld({ ...input.current });
+        if (mode !== "flying") setMode("flying");
       }
       if (
         event.code === "Enter" &&
@@ -261,14 +290,19 @@ export default function WorldExperience() {
         navigate(status.nearest);
         return;
       }
-      if (event.code === "KeyE" && !event.repeat && !failed)
-        inspect(status.nearest);
+      if (event.code === "KeyM" && !event.repeat && !failed) {
+        if (mapOpen) closeMap();
+        else setMapOpen(true);
+      }
     };
     const up = (event: KeyboardEvent) => {
-      if (keys[event.code]) input.current[keys[event.code]] = false;
+      if (!keys[event.code]) return;
+      input.current[keys[event.code]] = false;
+      setHeld({ ...input.current });
     };
     const reset = () => {
       input.current = emptyInput();
+      setHeld(emptyInput());
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -284,7 +318,8 @@ export default function WorldExperience() {
     page,
     mode,
     failed,
-    inspect,
+    mapOpen,
+    closeMap,
     navigate,
     status.nearest,
     entered,
@@ -295,10 +330,9 @@ export default function WorldExperience() {
     setMode("flying");
     input.current = emptyInput();
   };
-  const sendCommand = (action: FlightCommand["action"]) => {
+  const takeOff = () => {
     wind.activate();
-    setCommand((current) => ({ action, sequence: current.sequence + 1 }));
-    setMode("flying");
+    setTakeoffs((current) => current + 1);
   };
   const flightControlHandlers = (key: keyof ReturnType<typeof emptyInput>) => ({
     onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -358,14 +392,15 @@ export default function WorldExperience() {
             <SceneErrorBoundary key={sceneKey} onError={sceneError}>
               <WorldCanvas
                 mode={mode}
-                inspected={inspected}
+                destination={destination}
                 paused={!!page || !visible}
                 reducedMotion={!!reducedMotion}
                 input={input}
-                command={command}
+                takeoffs={takeoffs}
                 onReady={sceneReady}
                 onStatus={reportStatus}
-                onInspect={inspect}
+                onVisit={visit}
+                onArrive={arrive}
                 onError={sceneError}
               />
             </SceneErrorBoundary>
@@ -394,6 +429,9 @@ export default function WorldExperience() {
                   </button>
                 ))}
               </nav>
+              <Link className="text-button" href="/simple">
+                Or read it all on one page
+              </Link>
               <button
                 className="text-button"
                 onClick={async () => {
@@ -412,30 +450,24 @@ export default function WorldExperience() {
             </div>
           )}
         </div>
-        {mode === "overview" && ready && !failed && (
-          <div className="world-actions">
-            <button className="text-button" onClick={fly} disabled={!entered}>
-              Take flight <WanderingArrowDrawing className="flight-arrow" />
-            </button>
-            <div className="globe-visits">
-              <span className="globe-visits-label">or visit</span>
-              <div className="globe-visits-links">
-                {places.map((place) => (
-                  <button
-                    key={place.id}
-                    onClick={() => inspect(place.id)}
-                    disabled={!entered}
-                  >
-                    {place.city}
-                    <span className="globe-visit-dot"> · </span>
-                    <span className="globe-visit-page">
-                      {place.title.toLowerCase()}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
+        {ready && !failed && (
+          <div className="world-actions" data-mode={mode}>
+            {mode !== "gliding" && <FlightKeys held={held} />}
+            {mode === "overview" && (
+              <button className="take-flight" onClick={fly} disabled={!entered}>
+                <span className="sr-only">Take flight</span>
+                <TakeFlightDrawing />
+              </button>
+            )}
           </div>
+        )}
+        {ready && !failed && (
+          <MapCorner
+            open={mapOpen}
+            quiet={mode !== "overview" || !!page}
+            disabled={!entered}
+            onToggle={() => setMapOpen((current) => !current)}
+          />
         )}
         {mode !== "overview" && !failed && (
           <>
@@ -451,63 +483,32 @@ export default function WorldExperience() {
               </button>
             </div>
             <div className="place-actions" aria-label="Current place">
-              <h2>{activePlace.city}</h2>
+              <h2>
+                {mode === "gliding" && "Gliding to "}
+                {activePlace.city}
+              </h2>
               <button
                 className="text-button"
                 aria-keyshortcuts={mode === "flying" ? "Enter" : undefined}
                 onClick={() => navigate(activePlace.id)}
               >
-                Open {activePlace.title} <ArrowUpRight size={17} />
+                {mode === "gliding" ? "Open now" : `Open ${activePlace.title}`}{" "}
+                <ArrowUpRight size={17} />
                 {mode === "flying" && (
                   <kbd className="page-shortcut">Enter</kbd>
                 )}
               </button>
-              {mode === "inspect" && activePlace.id === "logbook" && (
-                <button
-                  className="landing-button"
-                  onClick={() =>
-                    sendCommand(status.landed ? "takeoff" : "land")
-                  }
-                >
-                  {status.landed ? "Take off again" : "Land in the meadow"}
-                </button>
-              )}
-              {mode !== "inspect" && !status.landed && (
-                <button
-                  className="inspect-button"
-                  onClick={() => inspect(status.nearest)}
-                >
-                  <Maximize2 size={14} /> Look closer <kbd>E</kbd>
-                </button>
-              )}
-              {mode === "inspect" && (
-                <button className="inspect-button" onClick={fly}>
-                  <Compass size={15} /> Keep flying
-                </button>
+              {status.canLand && mode === "flying" && (
+                <p className="landing-hint">slow down to land here</p>
               )}
               {status.landed && mode === "flying" && (
-                <button
-                  className="landing-button"
-                  onClick={() => sendCommand("takeoff")}
-                >
+                <button className="landing-button" onClick={takeOff}>
                   Take off again <ArrowUpRight size={15} />
                 </button>
               )}
             </div>
             {mode === "flying" && (
               <div className="flight-tools">
-                <div className="desktop-controls">
-                  <span>
-                    <kbd>W</kbd> move
-                  </span>
-                  <span>
-                    <kbd>A</kbd>
-                    <kbd>D</kbd> steer
-                  </span>
-                  <span>
-                    <kbd>S</kbd> slow
-                  </span>
-                </div>
                 <div className="touch-controls" aria-label="Flight controls">
                   <button
                     {...flightControlHandlers("left")}
@@ -537,6 +538,9 @@ export default function WorldExperience() {
               </div>
             )}
           </>
+        )}
+        {mapOpen && !failed && !page && (
+          <PlacesMap onVisit={visit} onClose={dismissMap} />
         )}
         {!failed && (
           <button

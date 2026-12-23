@@ -27,19 +27,28 @@ import {
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import NightLights from "./NightLights";
+import Birds from "./Birds";
 import { useWebGLContextLoss } from "./useWebGLContextLoss";
 import { useShadowBudget } from "./useShadowBudget";
 import { isLimitedHardware } from "./render-quality";
 import { animateCodi, createCodi } from "./codi";
 import { createAmbientMotion } from "./ambient-motion";
 import { createCameraTravel, stepCameraTravel } from "./camera-motion";
-import { createFlight, stepFlight, sunDirection } from "./flight";
+import {
+  createFlight,
+  createGlide,
+  stepFlight,
+  stepGlide,
+  sunDirection,
+  type FlightState,
+  type Glide,
+} from "./flight";
+import { createSummitSnow } from "./summit-snow";
 import {
   EARTH_RADIUS,
   FLIGHT_RADIUS,
   landingPosition,
   places,
-  type FlightCommand,
   type FlightInput,
   type FlightStatus,
   type PageId,
@@ -48,30 +57,43 @@ import {
 
 interface Props {
   mode: WorldMode;
-  inspected: PageId;
+  destination: PageId;
   paused: boolean;
   reducedMotion: boolean;
   input: RefObject<FlightInput>;
-  command: FlightCommand;
+  // Counts presses of "Take off again".
+  takeoffs: number;
   onReady: () => void;
   onStatus: (status: FlightStatus) => void;
-  onInspect: (id: PageId) => void;
+  onVisit: (id: PageId) => void;
+  onArrive: () => void;
   onError: () => void;
 }
+
+const SHANGHAI_GROWTH = 1.6;
+// How far the plaza sits below the landmark's origin, in the model's units.
+const SHANGHAI_PLAZA = 1.344;
+// The spire reaches past flying height, so the glider rises over it.
+const TOWER_CLIMB = 2.5;
+const shanghaiNormal = new THREE.Vector3(
+  ...places.find((place) => place.id === "vibes")!.position,
+).normalize();
 
 function Globe({
   active,
   paused,
   reducedMotion,
-  onInspect,
+  flight,
+  onVisit,
 }: {
   active: boolean;
   paused: boolean;
   reducedMotion: boolean;
-  onInspect: Props["onInspect"];
+  flight: RefObject<FlightState>;
+  onVisit: Props["onVisit"];
 }) {
   const [gltf, chicago] = useGLTF([
-    "/models/sickEarthFile3.glb",
+    "/models/earth.glb",
     "/models/chicago-landmark.glb",
   ]);
   const reflections = useLoader(
@@ -79,7 +101,7 @@ function Globe({
     "/models/chicago-reflections.jpg",
   );
   const group = useRef<THREE.Group>(null);
-  const { scene, codi, ambient } = useMemo(() => {
+  const { scene, codi, ambient, summit } = useMemo(() => {
     const copy = gltf.scene.clone(true);
     const originalChicago = copy.getObjectByName("Chicago_Pin")!;
     const newChicago = chicago.scene
@@ -90,16 +112,15 @@ function Globe({
     newChicago.scale.copy(originalChicago.scale);
     originalChicago.parent!.add(newChicago);
     originalChicago.removeFromParent();
+    // Grow the tower from its plaza, so its base stays on the ground.
+    const shanghai = copy.getObjectByName("Shanghai_Pin")!;
+    shanghai.translateY(
+      SHANGHAI_PLAZA * shanghai.scale.y * (SHANGHAI_GROWTH - 1),
+    );
+    shanghai.scale.multiplyScalar(SHANGHAI_GROWTH);
     reflections.mapping = THREE.EquirectangularReflectionMapping;
     reflections.colorSpace = THREE.SRGBColorSpace;
     copy.traverse((object) => {
-      if (
-        object.name === "SkyDome" ||
-        object.name === "world" ||
-        object.name === "world001" ||
-        object.name === "world.001"
-      )
-        object.visible = false;
       if (!(object instanceof THREE.Mesh)) return;
       const materials = Array.isArray(object.material)
         ? object.material
@@ -139,6 +160,7 @@ function Globe({
       scene: copy,
       codi: createCodi(copy),
       ambient: createAmbientMotion(copy),
+      summit: createSummitSnow(copy),
     };
   }, [gltf.scene, chicago.scene, reflections]);
   const codiTime = useRef(0);
@@ -167,10 +189,13 @@ function Globe({
   }, [paused, reducedMotion, active, invalidate]);
   useEffect(() => () => codi.dispose(), [codi]);
   useEffect(() => () => ambient.dispose(), [ambient]);
+  useEffect(() => () => summit.dispose(), [summit]);
   useFrame((_, delta) => {
     if (paused || reducedMotion) return;
     ambientTime.current += Math.min(delta, 0.1);
     ambient.update(ambientTime.current);
+    const bursts = summit.update(flight.current, active, Math.min(delta, 0.05));
+    gl.domElement.dataset.snowBursts = String(bursts);
     gl.domElement.dataset.ambientTime = ambientTime.current.toFixed(3);
     if (!codiVisible()) return;
     codiTime.current += Math.min(delta, 0.1);
@@ -208,16 +233,19 @@ function Globe({
       const place = places.find((place) => place.node === object?.name);
       if (place) {
         event.stopPropagation();
-        onInspect(place.id);
+        onVisit(place.id);
         return;
       }
       object = object.parent;
     }
   };
   return (
-    <group ref={group} scale={EARTH_RADIUS}>
-      <primitive object={scene} onClick={handleClick} dispose={null} />
-    </group>
+    <>
+      <group ref={group} scale={EARTH_RADIUS}>
+        <primitive object={scene} onClick={handleClick} dispose={null} />
+      </group>
+      <primitive object={summit.snow} dispose={null} />
+    </>
   );
 }
 
@@ -280,8 +308,9 @@ function WorldScene(props: Props & { economy: boolean }) {
     mode,
     paused,
     input,
-    command,
-    inspected,
+    takeoffs,
+    destination,
+    onArrive,
     onStatus,
     onReady,
     onError,
@@ -310,6 +339,7 @@ function WorldScene(props: Props & { economy: boolean }) {
     () => new THREE.Vector3(...landingPosition).normalize(),
     [],
   );
+  const glide = useRef<Glide | null>(null);
   const height = useRef(FLIGHT_RADIUS);
   const { camera, size, gl, invalidate } = useThree();
   const overviewDistance = useMemo(() => {
@@ -377,9 +407,6 @@ function WorldScene(props: Props & { economy: boolean }) {
     };
   }, [invalidate, gl, scratch.sun]);
   useEffect(() => {
-    const direction = new THREE.Vector3(
-      ...places.find((place) => place.id === inspected)!.position,
-    ).normalize();
     if (mode === "overview") {
       if (initialized.current)
         goal.pose.position
@@ -392,18 +419,6 @@ function WorldScene(props: Props & { economy: boolean }) {
           .multiplyScalar(overviewDistance);
       goal.pose.up.set(0, 1, 0);
       goal.target.set(0, 0, 0);
-    } else if (mode === "inspect") {
-      goal.target.fromArray(
-        places.find((place) => place.id === inspected)!.position,
-      );
-      const north = new THREE.Vector3(0, 1, 0)
-        .addScaledVector(direction, -direction.y)
-        .normalize();
-      goal.pose.position
-        .copy(goal.target)
-        .addScaledVector(direction, inspected === "career" ? 4.5 : 13)
-        .addScaledVector(north, inspected === "career" ? -9 : -10);
-      goal.pose.up.copy(direction);
     } else {
       goal.pose.position
         .copy(flight.current.normal)
@@ -419,7 +434,7 @@ function WorldScene(props: Props & { economy: boolean }) {
       camera.quaternion.copy(goal.pose.quaternion);
       camera.up.copy(goal.pose.up);
       controls.current?.target.copy(goal.target);
-      if (mode !== "flying") controls.current?.update();
+      if (mode === "overview") controls.current?.update();
       travel.current = null;
       setTraveling(false);
       gl.domElement.dataset.cameraTravel = "idle";
@@ -433,7 +448,6 @@ function WorldScene(props: Props & { economy: boolean }) {
     invalidate();
   }, [
     mode,
-    inspected,
     camera,
     overviewDistance,
     goal,
@@ -444,29 +458,54 @@ function WorldScene(props: Props & { economy: boolean }) {
     pilotCenter,
   ]);
   useEffect(() => {
-    if (command.sequence === 0) return;
-    if (command.action === "land") {
-      landing.current = 0;
-      landed.current = false;
-      landingStart.current.copy(flight.current.normal);
-      flight.current.speed = 0;
-    } else if (command.action === "takeoff") {
-      landing.current = null;
-      landed.current = false;
+    if (mode !== "gliding") {
+      glide.current = null;
+      return;
     }
-  }, [command]);
+    landed.current = false;
+    landing.current = null;
+    const place = places.find((item) => item.id === destination)!;
+    const next = createGlide(flight.current, [...place.position]);
+    if (reducedMotion) {
+      flight.current.normal.fromArray(place.position).normalize();
+      flight.current.forward
+        .addScaledVector(
+          flight.current.normal,
+          -flight.current.forward.dot(flight.current.normal),
+        )
+        .normalize();
+      onArrive();
+    } else glide.current = next;
+  }, [mode, destination, reducedMotion, onArrive]);
+  useEffect(() => {
+    if (takeoffs === 0) return;
+    landing.current = null;
+    landed.current = false;
+  }, [takeoffs]);
   useFrame((_, delta) => {
     if (!pilot.current || !initialized.current) return;
     const dt = Math.min(delta, 0.05);
     const current = flight.current;
-    pilot.current.visible = mode !== "inspect" || landed.current;
-    if (
+    const canLand =
       mode === "flying" &&
-      !paused &&
       !landed.current &&
-      landing.current === null
-    )
-      stepFlight(current, input.current, dt);
+      landing.current === null &&
+      landingNormal.angleTo(current.normal) < 0.14;
+    if (glide.current && mode === "gliding" && !paused) {
+      if (stepGlide(current, glide.current, dt)) {
+        glide.current = null;
+        onArrive();
+      }
+    } else if (mode === "flying" && !paused) {
+      if (landed.current) {
+        if (input.current.forward) landed.current = false;
+      } else if (canLand && input.current.brake && current.speed < 1.5) {
+        landing.current = 0;
+        landingStart.current.copy(current.normal);
+        current.speed = 0;
+      } else if (landing.current === null)
+        stepFlight(current, input.current, dt);
+    }
     if (landing.current !== null && !paused) {
       landing.current = Math.min(1, landing.current + dt / 2.6);
       const t = THREE.MathUtils.smoothstep(landing.current, 0, 1);
@@ -489,7 +528,14 @@ function WorldScene(props: Props & { economy: boolean }) {
     } else if (!landed.current)
       height.current = THREE.MathUtils.damp(
         height.current,
-        FLIGHT_RADIUS,
+        FLIGHT_RADIUS +
+          TOWER_CLIMB *
+            (1 -
+              THREE.MathUtils.smoothstep(
+                shanghaiNormal.angleTo(current.normal),
+                0.12,
+                0.42,
+              )),
         2,
         dt,
       );
@@ -500,21 +546,21 @@ function WorldScene(props: Props & { economy: boolean }) {
     pilot.current.quaternion.setFromRotationMatrix(scratch.matrix);
     if (
       !paused &&
-      (mode !== "flying" || landed.current || landing.current !== null)
+      (mode === "overview" || landed.current || landing.current !== null)
     )
       current.bank = THREE.MathUtils.damp(current.bank, 0, 4, dt);
     pilot.current.rotateX(-current.bank);
     if (wind.current) {
       wind.current.visible =
-        mode === "flying" && current.speed > 0.2 && !landed.current;
+        mode !== "overview" && current.speed > 0.2 && !landed.current;
       wind.current.scale.x = current.speed / 8;
     }
     if (actions.Glide) {
       actions.Glide.paused =
-        paused || reducedMotion || current.speed < 0.05 || mode !== "flying";
+        paused || reducedMotion || current.speed < 0.05 || mode === "overview";
       actions.Glide.timeScale = 0.7;
     }
-    if (mode === "flying") {
+    if (mode !== "overview") {
       goal.pose.position
         .copy(current.normal)
         .multiplyScalar(size.width < 550 ? 66 : 53)
@@ -524,7 +570,7 @@ function WorldScene(props: Props & { economy: boolean }) {
       goal.pose.lookAt(goal.target);
     }
     if (travel.current && !paused) {
-      if (mode === "flying") {
+      if (mode !== "overview") {
         travel.current.to.copy(goal.pose.position);
         travel.current.toRotation.copy(goal.pose.quaternion);
         travel.current.toUp.copy(goal.pose.up);
@@ -533,17 +579,13 @@ function WorldScene(props: Props & { economy: boolean }) {
         travel.current = null;
         setTraveling(false);
         controls.current?.target.copy(goal.target);
-        if (mode !== "flying") controls.current?.update();
+        if (mode === "overview") controls.current?.update();
         gl.domElement.dataset.cameraTravel = "idle";
       } else invalidate();
-    } else if (mode === "flying" && !paused) {
+    } else if (mode !== "overview" && !paused) {
       camera.position.lerp(goal.pose.position, 1 - Math.exp(-3.5 * dt));
       camera.up.lerp(current.forward, 1 - Math.exp(-3 * dt)).normalize();
       camera.lookAt(goal.target);
-    }
-    if (mode === "inspect" && camera.position.length() < 27.5) {
-      camera.position.normalize().multiplyScalar(27.5);
-      if (controls.current) camera.lookAt(controls.current.target);
     }
     reported.current += dt;
     if (reported.current >= 0.2) {
@@ -564,6 +606,7 @@ function WorldScene(props: Props & { economy: boolean }) {
         speed: current.speed,
         nearest: nearest.id,
         landed: landed.current,
+        canLand,
       });
       gl.domElement.dataset.flightPosition = pilot.current.position
         .toArray()
@@ -599,10 +642,11 @@ function WorldScene(props: Props & { economy: boolean }) {
         shadow-normalBias={0.04}
       />
       <Globe
-        active={mode === "flying" && !paused}
+        active={mode !== "overview" && !paused}
         paused={paused}
         reducedMotion={reducedMotion}
-        onInspect={props.onInspect}
+        flight={flight}
+        onVisit={props.onVisit}
       />
       <Atmosphere sun={scratch.sun} />
       <SkyTint sun={scratch.sun} />
@@ -610,8 +654,9 @@ function WorldScene(props: Props & { economy: boolean }) {
         sun={scratch.sun}
         paused={paused}
         reducedMotion={reducedMotion}
-        flying={mode === "flying"}
+        flying={mode !== "overview"}
       />
+      <Birds paused={paused} reducedMotion={reducedMotion} />
       <group ref={pilot}>
         <primitive object={pilotScene} scale={0.88} dispose={null} />
         <group ref={wind} visible={false}>
@@ -629,14 +674,12 @@ function WorldScene(props: Props & { economy: boolean }) {
       </group>
       <OrbitControls
         ref={controls}
-        enabled={mode !== "flying" && !paused && !traveling}
+        enabled={mode === "overview" && !paused && !traveling}
         enablePan={false}
         enableDamping
         dampingFactor={0.08}
-        minDistance={mode === "inspect" ? 7 : 50}
-        maxDistance={
-          mode === "inspect" ? 65 : Math.max(150, overviewDistance * 1.6)
-        }
+        minDistance={50}
+        maxDistance={Math.max(150, overviewDistance * 1.6)}
         target={[0, 0, 0]}
       />
     </>
@@ -648,7 +691,7 @@ const WorldCanvas = memo(function WorldCanvas(props: Props) {
   return (
     <Canvas
       frameloop={
-        props.paused ? "never" : props.mode === "flying" ? "always" : "demand"
+        props.paused ? "never" : props.mode === "overview" ? "demand" : "always"
       }
       shadows
       dpr={[1, economy ? 1 : 1.6]}
@@ -681,7 +724,7 @@ const WorldCanvas = memo(function WorldCanvas(props: Props) {
 export default WorldCanvas;
 
 export function resetWorldAssets() {
-  useGLTF.clear(["/models/sickEarthFile3.glb", "/models/chicago-landmark.glb"]);
+  useGLTF.clear(["/models/earth.glb", "/models/chicago-landmark.glb"]);
   useLoader.clear(THREE.TextureLoader, "/models/chicago-reflections.jpg");
   useGLTF.clear("/models/paraglider-isaac.glb");
   useLoader.clear(THREE.FileLoader, "/models/night-lights.bin");

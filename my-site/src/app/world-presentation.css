@@ -21,9 +21,9 @@
 }
 .sound-toggle {
   position: absolute;
-  right: max(16px, 3vw);
-  bottom: max(16px, env(safe-area-inset-bottom));
-  z-index: 5;
+  top: 22px;
+  right: max(16px, 4vw);
+  z-index: 11;
 }
 .flight-topline {
   top: calc(var(--header-height) + 24px);
@@ -136,62 +136,192 @@
 }
 .world-actions {
   position: absolute;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  left: 59%;
-  right: 80px;
-  text-align: left;
-  transition: opacity 1s ease;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  left: 5vw;
+  z-index: 4;
+  pointer-events: none;
 }
-.world-actions button {
-  font-size: 22px;
-  padding: 0 5px;
-  gap: 3px;
+.take-flight {
+  position: relative;
+  display: block;
+  padding: 0;
+  color: var(--ink);
+  pointer-events: auto;
+  transform-origin: 0 100%;
+  transition: transform 140ms;
 }
-.flight-arrow {
-  width: 68px;
-  height: 49px;
-  margin-top: -17px;
+.take-flight svg {
+  display: block;
+  width: clamp(250px, 25vw, 370px);
+  height: auto;
+  overflow: visible;
 }
-.globe-visits {
+.take-flight:disabled {
+  opacity: 1;
+}
+.take-flight:hover {
+  transform: rotate(-1.5deg);
+}
+.take-flight:active {
+  transform: scale(0.97);
+}
+.world-entered .take-flight path {
+  stroke-dasharray: 1;
+  animation: pen-draw 260ms calc(300ms + var(--i) * 75ms) ease-out backwards;
+}
+@keyframes pen-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+}
+.flight-keys {
+  margin-bottom: 26px;
+}
+.flight-keys > div {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: 7px;
+}
+.flight-key {
+  --press-delay: 1.3s;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  margin: 6px 0 0 6px;
-  font-size: 14px;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  font: 21px/1 var(--font-hand);
+  color: var(--ink);
+  background: #faf9efd9;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px 6px 9px 7px;
+  transition: translate 70ms;
 }
-.globe-visits-links {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 0 10px;
+.flight-key small {
+  margin-top: 1px;
+  font: 14px/1 var(--font-hand);
 }
-.world-actions .globe-visits button {
-  text-align: left;
+.flight-key-w {
+  grid-column: 2;
 }
-.globe-visit-page {
-  display: block;
+.flight-key-a {
+  grid-column: 1;
+  --press-delay: 1.65s;
 }
-.globe-visit-dot {
+.flight-key-s {
+  --press-delay: 2s;
+}
+.flight-key-d {
+  --press-delay: 2.35s;
+}
+.world-entered .flight-key {
+  animation:
+    key-drop 320ms calc(var(--press-delay) - 1s)
+      cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards,
+    key-press 340ms var(--press-delay) 1;
+}
+.flight-key[data-held] {
+  translate: 0 2px;
+  background: #f8edb9;
+}
+@keyframes key-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-34px) rotate(-9deg);
+  }
+}
+@keyframes key-press {
+  50% {
+    translate: 0 2px;
+    background: #f8edb9;
+  }
+}
+.map-corner {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  right: max(16px, 4vw);
+  bottom: max(26px, env(safe-area-inset-bottom));
+  z-index: 5;
 }
-@media (max-width: 999px) {
-  .globe-visit-dot {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-  }
-  .globe-visit-page {
-    display: inline;
-  }
-  .globe-visits-links {
-    display: grid;
-    grid-template-columns: repeat(2, max-content);
-    column-gap: 16px;
+.map-toggle {
+  display: block;
+  width: 124px;
+  padding: 7px 8px 3px;
+  color: var(--ink);
+  background: #faf9efd9;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px 11px 5px 9px;
+  font: 19px/1.2 var(--font-hand);
+  transition: transform 140ms;
+}
+.map-toggle svg {
+  display: block;
+  width: 100%;
+  height: 60px;
+}
+.map-toggle:hover {
+  transform: rotate(1.5deg) scale(1.04);
+}
+.map-toggle:active {
+  transform: scale(0.95);
+}
+.map-toggle[aria-expanded="true"] {
+  visibility: hidden;
+}
+.simple-nudge {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 20px);
+  width: 224px;
+  padding: 13px 44px 14px 17px;
+  color: var(--ink);
+  background: #faf9ef;
+  border: 1.5px solid var(--ink);
+  border-radius: 15px 11px 17px 12px;
+  transform-origin: 80% 100%;
+  animation: nudge-pop 280ms cubic-bezier(0.2, 0.9, 0.3, 1.35);
+}
+.simple-nudge::after {
+  content: "";
+  position: absolute;
+  right: 54px;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border: solid var(--ink);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+.simple-nudge p {
+  margin: 0;
+  font:
+    400 21px/1.2 var(--font-hand),
+    cursive;
+}
+.simple-nudge a {
+  display: inline-block;
+  padding: 7px 0 3px;
+  font-size: 19px;
+  text-decoration: underline;
+}
+.simple-nudge button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 13px;
+}
+.simple-nudge button svg {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+@keyframes nudge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(5deg);
   }
 }
 .fallback-pages {
@@ -206,18 +336,7 @@
   height: 15px;
   opacity: 1;
 }
-.globe-visit-dot,
-.globe-visit-page {
-  color: #5d7480;
-}
-.world-actions .globe-visits button {
-  font-size: 15px;
-  min-height: 36px;
-  padding: 0 4px;
-  text-decoration: underline #526d7740 1px;
-  text-underline-offset: 4px;
-}
-.world-opening .world-actions {
+.world-opening :is(.world-actions, .map-corner) {
   opacity: 0;
   pointer-events: none;
 }
@@ -249,33 +368,25 @@
 .place-actions h2 {
   margin: 0;
   font:
-    400 24px/1.2 var(--font-display),
+    400 34px/1.2 var(--font-display),
     cursive;
 }
 .place-actions .text-button {
-  font-size: 17px;
+  font-size: 25px;
 }
-.place-actions .inspect-button {
-  width: auto;
-  border: 0;
-  padding: 10px 0;
+.landing-hint {
   margin: 0;
-  font-size: 14px;
-  color: inherit;
+  font-size: 21px;
 }
 .place-actions .landing-button {
   padding: 9px 0;
   margin: 0;
   background: none;
   border: 0;
-  font-size: 16px;
-}
-.flight-topline .text-button {
-  font-size: 16px;
+  font-size: 21px;
 }
 .flight-topline,
-.place-actions,
-.desktop-controls {
+.place-actions {
   filter: drop-shadow(0 1px 1px #f7fafbdd) drop-shadow(0 0 1px #f7fafbdd);
 }
 .world-main kbd {
@@ -297,15 +408,13 @@
   button:focus-visible {
   outline-color: var(--blue);
 }
-.page-shortcut {
-  padding: 0 5px;
-}
-@media (min-width: 701px) and (hover: hover) {
-  .flight-tools {
-    top: calc(var(--header-height) + 145px);
-    bottom: auto;
-    right: auto;
-  }
+.world-main .page-shortcut {
+  height: 32px;
+  padding: 0 9px;
+  font-size: 17px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px 6px 9px 7px;
+  box-shadow: none;
 }
 @media (max-width: 700px) {
   .world-app {
@@ -333,12 +442,40 @@
     margin-left: 140px;
   }
   .place-actions {
-    top: calc(var(--header-height) + 58px);
+    top: calc(var(--header-height) + 68px);
+    gap: 0 16px;
   }
-  .world-actions {
-    bottom: max(24px, env(safe-area-inset-bottom));
-    left: 5vw;
-    right: 64px;
+  .place-actions h2 {
+    font-size: 28px;
+  }
+  .place-actions .text-button {
+    font-size: 22px;
+  }
+  .text-button {
+    font-size: 18px;
+  }
+  .take-flight svg {
+    width: min(56vw, 250px);
+  }
+  .flight-keys {
+    display: none;
+  }
+  .map-toggle {
+    width: 100px;
+    padding: 5px 6px 2px;
+    font-size: 20px;
+  }
+  .map-toggle svg {
+    height: 48px;
+  }
+  .simple-nudge {
+    bottom: calc(100% + 58px);
+  }
+  .simple-nudge::after {
+    right: 38px;
+  }
+  .sound-toggle {
+    top: 14px;
   }
   .journal-view {
     inset: 74px 0 0;
@@ -348,11 +485,8 @@
   }
 }
 @media (hover: none), (pointer: coarse) {
-  .page-shortcut,
-  .inspect-button kbd {
-    display: none;
-  }
-  .desktop-controls {
+  .world-main .page-shortcut,
+  .flight-keys {
     display: none;
   }
   .touch-controls {
@@ -363,16 +497,31 @@
   .world-app {
     --header-height: 58px;
   }
-  .world-actions {
-    left: 63%;
-    bottom: 10px;
+  .world-actions,
+  .map-corner {
+    bottom: 12px;
+  }
+  .take-flight svg {
+    width: 190px;
+  }
+  .flight-keys {
+    display: none;
+  }
+  .map-toggle {
+    width: 100px;
+  }
+  .map-toggle svg {
+    height: 46px;
+  }
+  .sound-toggle {
+    top: 6px;
   }
   .place-actions {
     top: calc(var(--header-height) + 48px);
   }
   .flight-tools {
-    bottom: 5px;
-    right: 5vw;
+    bottom: 12px;
+    right: auto;
   }
   .flight-topline {
     top: var(--header-height);
@@ -384,8 +533,10 @@
 @media (prefers-reduced-motion: reduce) {
   .world-stage,
   .atlas-opening,
-  .site-header,
-  .world-actions {
+  .site-header {
     transition: none;
+  }
+  .world-entered .take-flight path {
+    animation: none;
   }
 }

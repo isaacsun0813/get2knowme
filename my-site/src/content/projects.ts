@@ -5,55 +5,56 @@ export const projectsPage = {
   github: { label: "More on GitHub", href: "https://github.com/isaacsun0813" },
 };
 
-// `id` picks the hand-drawn object, so a new id also needs a drawing in
-// InkDrawings.tsx and a position in projects-sketchbook.css.
+// `id` picks the drawing in src/app/journal/ProjectArt.tsx. The first project
+// gets the big playable drawing at the top of the page.
 export const projects: {
   id: ProjectId;
-  cover: string;
-  subtitle: string;
   title: string;
+  tagline: string;
   status: string;
   description: string;
   image?: string;
-  link?: string;
+  link?: { label: string; href: string };
 }[] = [
   {
     id: "carbon",
-    cover: "CarbonSight",
-    subtitle: "Carbon-aware computing",
     title: "CarbonSight",
+    tagline: "Train your model where the power is clean",
     status: "Researching",
     description:
-      "Also interested in greener CI/CD pipelines, distributed systems, and broadly security specifically attacks.",
-    link: "https://github.com/isaacsun0813/CarbonSight",
+      "Some power grids are a lot dirtier than others. CarbonSight finds the greenest AWS region that fits your budget and can launch your training job there.",
+    link: {
+      label: "See the code",
+      href: "https://github.com/isaacsun0813/CarbonSight",
+    },
   },
   {
     id: "grey",
-    cover: "Grey market",
-    subtitle: "Sneaker marketplace",
-    title: "Grey Market Sneaker Marketplace",
+    title: "Grey Market",
+    tagline: "A marketplace for wholesale sneakers",
     status: "Discontinued",
     description:
-      "A sneaker inventory management platform featuring agent-driven workflows, automated SKU detection, and real-time access to available wholesale inventory.",
+      "It detected SKUs automatically and showed buyers what wholesale stock was available in real time.",
   },
   {
     id: "prizesole",
-    cover: "PrizeSole",
-    subtitle: "Sneaker sweepstakes",
     title: "PrizeSole",
+    tagline: "Sneaker sweepstakes",
     status: "Discontinued",
-    description: "B2B eCommerce sneaker sweepstakes platform",
+    description:
+      "I co-founded this one and was the CTO. We shipped it on web and iOS.",
     image: "/photos/projects/PrizeSole.png",
   },
   {
     id: "verdra",
-    cover: "Verdra",
-    subtitle: "Cloud compute optimization",
     title: "Verdra",
+    tagline: "Stop paying for cloud you don't use",
     status: "Discontinued",
     description:
-      "Reduces infrastructure costs and improves carbon footprint by detecting common cloud compute inefficiencies",
-    image: "/photos/projects/Verdra.png",
-    link: "https://verdratech.github.io/Verdra-Site/",
+      "It found code that wastes compute, for a smaller bill and a smaller carbon footprint.",
+    link: {
+      label: "Visit Verdra",
+      href: "https://verdratech.github.io/Verdra-Site/",
+    },
   },
 ];

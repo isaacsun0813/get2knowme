@@ -2,97 +2,77 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Modal, { type DialogOrigin } from "../Modal";
-import "./projects-sketchbook.css";
-import { ProjectDrawing } from "../InkDrawings";
+import "./projects.css";
+import { GridScene, ProjectArt } from "./ProjectArt";
 import { projects, projectsPage } from "@/content/projects";
 
-export default function ProjectsPage() {
-  const [selected, setSelected] = useState<number | null>(null);
-  const [open, setOpen] = useState(false);
-  const [origin, setOrigin] = useState<DialogOrigin | null>(null);
-  function closeNotes() {
-    setOpen(false);
-  }
-  const project = selected === null ? null : projects[selected];
+function Words({ project }: { project: (typeof projects)[number] }) {
   return (
-    <section className="projects-page" aria-labelledby="projects-title">
-      <header className="projects-heading">
-        <h1 id="projects-title">{projectsPage.title}</h1>
-      </header>
-      <div className="project-sketchbook" aria-label="Project sketchbook">
-        {projects.map((item, index) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`project-sketch-entry project-sketch-${item.id}`}
-            onClick={(event) => {
-              setOrigin(
-                event.detail === 0 ? null : { element: event.currentTarget },
-              );
-              setSelected(index);
-              setOpen(true);
-            }}
-            aria-label={`Open ${item.title}, ${item.status.toLowerCase()}`}
-          >
-            <span className="project-sketch-object">
-              <ProjectDrawing kind={item.id} />
-            </span>
-            <span className="project-sketch-notes">
-              <span className="project-sketch-name">{item.cover}</span>
-              <span className="project-sketch-subtitle">{item.subtitle}</span>
-              <span className="project-sketch-status">{item.status}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-      <footer className="projects-footnote">
+    <div className="project-words">
+      <h2>{project.title}</h2>
+      <p className="project-tagline">{project.tagline}</p>
+      <p>{project.description}</p>
+      <p className="project-foot">
+        <span>{project.status}</span>
+        {project.link && (
+          <a href={project.link.href} target="_blank" rel="noopener noreferrer">
+            {project.link.label}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
+      </p>
+    </div>
+  );
+}
+
+export default function ProjectsPage() {
+  const [clean, setClean] = useState(false);
+  const [featured, ...others] = projects;
+  return (
+    <article className="projects-page">
+      <h1 className="projects-title">{projectsPage.title}</h1>
+      <section className="project project-featured">
+        <button
+          className="grid-toy"
+          data-clean={clean}
+          onClick={() => setClean((current) => !current)}
+        >
+          <GridScene />
+          <span className="grid-prompt">
+            {clean
+              ? "Send it back to the coal"
+              : "Move the GPU to cleaner power"}
+          </span>
+        </button>
+        <Words project={featured} />
+      </section>
+      {others.map((project) => (
+        <section key={project.id} className={`project project-${project.id}`}>
+          <div className="project-art" aria-hidden={!project.image}>
+            <ProjectArt id={project.id} />
+            {project.image && (
+              <Image
+                src={project.image}
+                alt={`${project.title} home page: "New month, new drop." beside a blue and white sneaker`}
+                width={900}
+                height={468}
+                sizes="(max-width: 700px) 80vw, 300px"
+              />
+            )}
+          </div>
+          <Words project={project} />
+        </section>
+      ))}
+      <p className="projects-more">
         <a
           href={projectsPage.github.href}
           target="_blank"
           rel="noopener noreferrer"
         >
           {projectsPage.github.label}
+          <span className="sr-only"> (opens in a new tab)</span>
         </a>
-      </footer>
-      <Modal
-        open={open}
-        origin={origin}
-        onClose={closeNotes}
-        className="projects-detail-dialog"
-        label="Project details"
-      >
-        {project && (
-          <article className={`projects-open-book projects-open-${project.id}`}>
-            <button
-              type="button"
-              className="projects-back"
-              onClick={closeNotes}
-            >
-              ← Back to the sketchbook
-            </button>
-            <span className="projects-status">{project.status}</span>
-            <h2>{project.title}</h2>
-            <p>{project.description}</p>
-            {project.image && (
-              <div className="projects-detail-image">
-                <Image
-                  src={project.image}
-                  alt={`${project.title} website`}
-                  width={900}
-                  height={600}
-                  sizes="(max-width: 700px) 85vw, 600px"
-                />
-              </div>
-            )}
-            {project.link && (
-              <a href={project.link} target="_blank" rel="noopener noreferrer">
-                View {project.title}
-              </a>
-            )}
-          </article>
-        )}
-      </Modal>
-    </section>
+      </p>
+    </article>
   );
 }

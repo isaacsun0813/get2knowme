@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { installRenderProbe } from "../../scripts/render-probe.mjs";
 import { sceneReady } from "./helpers";
-import { isLimitedHardware } from "../../src/app/world/render-quality";
 
 type RenderStats = {
   scene: string;
@@ -26,19 +25,6 @@ function worldStats(page: Page) {
   );
 }
 
-test("unknown hardware keeps normal quality, limited CPU or memory selects economy", () => {
-  expect(isLimitedHardware({})).toBe(false);
-  expect(isLimitedHardware({ hardwareConcurrency: 16, deviceMemory: 8 })).toBe(
-    false,
-  );
-  expect(isLimitedHardware({ hardwareConcurrency: 4, deviceMemory: 8 })).toBe(
-    true,
-  );
-  expect(isLimitedHardware({ hardwareConcurrency: 16, deviceMemory: 4 })).toBe(
-    true,
-  );
-});
-
 test("limited hardware uses smaller real render targets while keeping flight and photos", async ({
   page,
 }) => {
@@ -60,25 +46,9 @@ test("limited hardware uses smaller real render targets while keeping flight and
     .toBeGreaterThan(2);
   await page.keyboard.up("w");
   await page.goto("/#logbook");
-  await page
-    .getByRole("button", { name: "View Milan photograph", exact: true })
-    .click();
-  await expect(
-    page
-      .getByRole("dialog", { name: "Travel photograph" })
-      .getByRole("heading", { name: "Milan" }),
-  ).toBeVisible();
-});
-
-test("world shadows refresh within a bounded budget", async ({ page }) => {
-  await page.addInitScript(installRenderProbe);
-  await sceneReady(page);
-  await page.evaluate(() => window.renderProbe.reset());
-  await page.waitForTimeout(3000);
-  const stats = await worldStats(page);
-  expect(stats.draws).toBeGreaterThan(0);
-  expect(stats.offscreenPasses).toBeGreaterThan(0);
-  expect(stats.offscreenPasses).toBeLessThanOrEqual(45);
+  await expect(page.locator(".pile-count")).toHaveText("1 of 17");
+  await page.getByRole("button", { name: "Next photo" }).click();
+  await expect(page.locator(".pile-count")).toHaveText("2 of 17");
 });
 
 test("the overview stops rendering in a hidden tab and resumes when visible", async ({

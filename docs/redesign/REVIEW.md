@@ -282,7 +282,7 @@ npm run start -- --hostname 127.0.0.1 --port 3107
 After changing source, run `npm run build` before `start`, or use the dev command
 in [the app README](../../my-site/README.md). `BASE_URL=http://127.0.0.1:3107 npm run test:e2e`
 checks an existing preview; `npm run review:capture` regenerates the screenshots.
-The preview uses `noindex`; review that setting only when publication is authorized.
+Search engines may index the site since December 2026.
 
 The latest board pass removes environment reflections and the page lighting wash.
 Separate portrait and landscape racks keep the light cord and bulbs unstretched.
@@ -663,3 +663,11 @@ still pause rendering and wind automatically; returning wakes the flight from it
 current position. This removes 189 lines and reduces the initial route from 114
 kB to 113 kB. The production build and formatting pass, along with four
 desktop/iPhone flight checks, two wind checks, and four iPhone viewport checks.
+
+## Quieter style (Dec 23, 2026)
+
+Isaac found the marker lettering, thick outlines and drawn portrait over the top, and
+picked Career and his toned-down letter style as the target. This replaces the earlier
+poster Logbook, the large Projects lettering and the heavy home controls. All drawings
+now share `SketchArt.tsx` and the soft palette in `marker-colors.ts`, no person has a
+drawn face, and small birds circle the globe.

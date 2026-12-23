@@ -1,5 +1,5 @@
 import "./loose-notes.css";
-import { PaperPlaneDrawing } from "../InkDrawings";
+import { EarthSketch, PaperPlaneDrawing } from "../InkDrawings";
 import { vibes } from "@/content/vibes";
 
 export default function VibesPage() {
@@ -12,13 +12,10 @@ export default function VibesPage() {
         <div className="vibes-letter">
           <p className="vibes-paragraph vibes-memory">{vibes.memory}</p>
           <PaperPlaneDrawing className="vibes-plane" />
-          <p className="vibes-paragraph vibes-earth-story">
-            {vibes.earthStory.before}
-            <span className="vibes-earth-words">
-              {vibes.earthStory.highlight}
-            </span>
-            {vibes.earthStory.after}
-          </p>
+          <div className="vibes-today">
+            <p className="vibes-paragraph">{vibes.today}</p>
+            <EarthSketch className="vibes-world-drawing" />
+          </div>
           <p className="vibes-paragraph vibes-future">{vibes.closing}</p>
           <p className="vibes-signature">{vibes.signature}</p>
         </div>

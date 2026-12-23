@@ -44,11 +44,8 @@ for (const [name, viewport] of Object.entries({
     ).toHaveAttribute("data-camera-travel", "idle");
     await page.screenshot({ path: info.outputPath(`${name}-flight.png`) });
     await page.getByRole("button", { name: "Back to the world" }).tap();
-    await page.getByRole("button", { name: /^San Francisco · / }).tap();
-    await page
-      .locator(".place-actions")
-      .getByRole("button", { name: "Open Projects", exact: true })
-      .tap();
+    await page.getByRole("button", { name: "Open the map" }).tap();
+    await page.getByRole("button", { name: /^projects / }).tap();
     await expect(page).toHaveURL(/#projects$/);
     await expect(
       page.getByRole("heading", { name: "Things I've built" }),
@@ -65,10 +62,10 @@ for (const [name, viewport] of Object.entries({
       .getByRole("button", { name: "Back to the world", exact: true })
       .tap();
     // Chromium focuses a tapped button and WebKit does not, so focus returns
-    // to the Open button or, failing that, to the globe.
+    // to a control or, failing that, to the globe.
     expect(
       await page.evaluate(() =>
-        document.activeElement?.matches(".world-main, .place-actions button"),
+        document.activeElement?.matches(".world-main, .world-main button"),
       ),
     ).toBe(true);
     expect(errors).toEqual([]);

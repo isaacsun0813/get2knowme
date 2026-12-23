@@ -2,21 +2,22 @@
 .vibes-page {
   position: relative;
   margin: 0 auto;
-  max-width: 1180px;
-  color: #292e32;
+  max-width: 1120px;
+  /* About and Vibes share one text size. */
+  --note: 27px;
+  --note-title: 42px;
+  font-size: var(--note);
+  color: var(--ink);
   font-family: var(--font-hand), cursive;
-  background-color: #faf9ef;
-  background-image: var(--ruling);
-  background-position: 0 var(--rule-shift);
 }
 .about-page {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: start;
-  padding: var(--rule) 35px calc(var(--rule) * 2);
+  padding: var(--rule) 55px calc(var(--rule) * 2);
 }
 .about-copy {
-  grid-column: 2 / 8;
+  grid-column: 1 / 8;
   grid-row: 1;
   position: relative;
   z-index: 1;
@@ -24,7 +25,7 @@
 .about-name {
   margin: 0;
   font:
-    400 38px / var(--rule) var(--font-display),
+    400 var(--note-title) / var(--rule) var(--font-display),
     cursive;
 }
 .about-rule {
@@ -39,8 +40,7 @@
 }
 .about-lead {
   max-width: 30ch;
-  margin: var(--rule) 0 var(--rule) 8%;
-  font-size: 25px;
+  margin: var(--rule) 0;
   line-height: var(--rule);
 }
 .about-highlight {
@@ -53,8 +53,7 @@
 }
 .about-bio {
   max-width: 34ch;
-  margin: var(--rule) 0 0 2%;
-  font-size: 23px;
+  margin: var(--rule) 0 0;
   line-height: var(--rule);
 }
 .about-bio p {
@@ -67,8 +66,7 @@
 .about-writing {
   display: block;
   width: fit-content;
-  margin: calc(var(--rule) * 2) 0 0 22%;
-  font-size: 23px;
+  margin: var(--rule) 0 0;
   line-height: var(--rule);
   color: #155eaf;
   text-decoration: underline;
@@ -126,44 +124,38 @@
   padding: var(--rule) 55px calc(var(--rule) * 2);
 }
 .vibes-header {
-  margin-left: 7%;
+  margin-left: 0;
 }
 .vibes-title {
   margin: 0;
   font:
-    400 36px / var(--rule) var(--font-display),
+    400 var(--note-title) / var(--rule) var(--font-display),
     cursive;
 }
 .vibes-letter-scene {
   position: relative;
   margin: calc(var(--rule) * 2) auto 0;
-  max-width: 1000px;
+  max-width: min(860px, 100% - 230px);
 }
 .vibes-letter {
   position: relative;
   padding: 0 0 var(--rule);
 }
 .vibes-paragraph {
-  font-size: 24px;
   line-height: var(--rule);
 }
 .vibes-memory {
-  width: 70%;
-  margin: 0 0 calc(var(--rule) * 2) 22%;
+  width: 84%;
+  margin: 0 0 var(--rule) 12%;
 }
-.vibes-earth-story {
-  width: 66%;
-  margin: 0 0 calc(var(--rule) * 2) 7%;
+.vibes-today {
+  position: relative;
+  width: 86%;
+  margin: 0 0 var(--rule) 8%;
 }
 .vibes-future {
-  width: 48%;
-  margin: 0 0 var(--rule) 32%;
-}
-.vibes-earth-words {
-  background: #b5dfa488;
-  box-shadow:
-    3px 0 #b5dfa488,
-    -3px 0 #b5dfa488;
+  width: 78%;
+  margin: 0 0 var(--rule) 14%;
 }
 .vibes-signature {
   margin: var(--rule) 0 0 70%;
@@ -171,11 +163,18 @@
     400 28px / var(--rule) var(--font-display),
     cursive;
 }
+.vibes-world-drawing {
+  position: absolute;
+  width: 150px;
+  right: -160px;
+  top: calc(var(--rule) * 1.5);
+  rotate: 7deg;
+}
 .vibes-plane {
   position: absolute;
-  width: 155px;
-  left: 0;
-  top: 100px;
+  width: 100px;
+  left: -30px;
+  top: 80px;
 }
 @media (max-width: 950px) {
   .about-page {
@@ -188,46 +187,46 @@
     grid-column: 9 / 13;
     margin-top: calc(var(--rule) * 4);
   }
-  .about-lead {
-    font-size: 24px;
-  }
-  .about-bio {
-    font-size: 22px;
-  }
   .vibes-page {
     padding-left: 35px;
     padding-right: 35px;
   }
-  .vibes-paragraph {
-    font-size: 22px;
+  .vibes-letter-scene {
+    max-width: calc(100% - 40px);
+  }
+  .vibes-world-drawing {
+    width: 110px;
+    right: -125px;
+  }
+  .vibes-today {
+    width: 76%;
   }
   .vibes-plane {
-    width: 120px;
+    width: 80px;
   }
 }
-@media (max-width: 650px) {
+@media (max-width: 700px) {
+  .about-page,
+  .vibes-page {
+    --note: 24px;
+    --note-title: 36px;
+  }
   .about-page {
     display: flex;
     flex-direction: column;
     padding: var(--rule) 24px calc(var(--rule) * 2);
   }
-  .about-name {
-    font-size: 33px;
-  }
   .about-lead {
-    margin: calc(var(--rule) * 2) 0 var(--rule) 7%;
-    font-size: 24px;
+    margin: var(--rule) 0;
   }
   .about-bio {
     margin: var(--rule) 0 0;
-    font-size: 22px;
   }
   .about-bio p + p {
     margin-left: 10%;
   }
   .about-writing {
-    margin: var(--rule) 0 0 14%;
-    font-size: 22px;
+    margin: var(--rule) 0 0;
   }
   .about-photos {
     width: 66%;
@@ -243,33 +242,32 @@
   .vibes-header {
     margin-left: 0;
   }
-  .vibes-title {
-    font-size: 32px;
-  }
   .vibes-letter-scene {
+    max-width: none;
     margin-top: var(--rule);
   }
   .vibes-letter {
     padding: 0;
   }
-  .vibes-paragraph {
-    font-size: 22px;
-  }
-  .vibes-memory {
-    width: 92%;
-    margin: 0 0 var(--rule) 8%;
-  }
-  .vibes-earth-story {
-    width: 94%;
+  .vibes-memory,
+  .vibes-today {
+    width: 100%;
     margin: 0 0 var(--rule);
   }
   .vibes-future {
-    width: 86%;
-    margin: 0 0 var(--rule) 14%;
+    width: 100%;
+    margin: 0 0 var(--rule);
   }
   .vibes-signature {
     margin-left: 60%;
     font-size: 27px;
+  }
+  .vibes-world-drawing {
+    position: static;
+    display: block;
+    width: auto;
+    height: calc(var(--rule) * 4);
+    margin: 0 8% var(--rule) auto;
   }
   .vibes-plane {
     position: static;
@@ -278,4 +276,8 @@
     height: calc(var(--rule) * 2);
     margin: 0 0 var(--rule) 10%;
   }
+}
+
+.vibes-today .vibes-paragraph {
+  margin: 0;
 }

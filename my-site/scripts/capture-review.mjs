@@ -6,9 +6,9 @@ const folder = "artifacts/review";
 await mkdir(folder, { recursive: true });
 const pages = {
   about: "Isaac Sun",
-  logbook: "Logbook",
+  logbook: "I'm an adrenaline junkie",
   projects: "Things I've built",
-  career: "the road so far",
+  career: "how I got here",
   vibes: "i wanted to fly.",
 };
 for (const [engine, launcher] of Object.entries({ chromium, webkit })) {
