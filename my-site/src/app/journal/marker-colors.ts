@@ -1,0 +1,10 @@
+export const INK = "#2e4053";
+export const PAPER = "#fffefa";
+export const BLUE = "#7fb0d8";
+export const GREEN = "#c3d884";
+export const RED = "#dd7f6b";
+export const YELLOW = "#f4de85";
+export const PURPLE = "#8b74b8";
+export const TEAL = "#8cc5bb";
+export const PINK = "#eebac6";
+export const ORANGE = "#efb27f";

@@ -1,22 +1,48 @@
-export function WanderingArrowDrawing({
-  className = "",
-}: {
-  className?: string;
-}) {
+import type { CSSProperties } from "react";
+
+// "take flight" written with the same pen as the globe in the corner, one path
+// per stroke in writing order so it can be drawn on. Ends in the arrow.
+const WRITING: [x: number, y: number, d: string][] = [
+  [0, 0, "M15 30C12 54 9 80 15 95 20 103 30 101 36 93"],
+  [0, 0, "M0 54C12 52 24 51 36 52"],
+  [42, 0, "M32 64C22 54 5 60 4 80 3 99 22 104 30 84L33 63C31 80 31 95 41 99"],
+  [92, 0, "M6 18C3 46 4 74 5 101"],
+  [92, 0, "M35 58C26 69 15 76 6 79 17 83 27 93 39 100"],
+  [138, 0, "M5 82C18 84 34 77 32 67 29 55 8 58 5 79 2 100 23 104 38 92"],
+  [30, 112, "M38 27C30 13 15 18 15 42 15 64 14 84 12 103"],
+  [30, 112, "M0 62C12 58 24 57 35 58"],
+  [76, 112, "M7 16C3 46 4 76 8 101"],
+  [102, 112, "M6 62C5 76 5 90 9 101"],
+  [102, 112, "M6 42 8 44"],
+  [
+    126,
+    112,
+    "M32 65C21 54 4 62 4 81 5 99 23 99 31 80L33 62C33 88 36 112 29 127 21 141 5 137 3 123",
+  ],
+  [174, 112, "M7 15C4 46 4 76 5 101 7 79 16 62 26 63 39 65 32 88 37 101"],
+  [222, 112, "M15 32C12 56 9 80 15 95 20 103 30 101 36 93"],
+  [222, 112, "M0 56C12 53 26 52 38 53"],
+  [266, 146, "M0 58C22 66 50 54 38 40 28 30 14 44 28 54 48 64 74 42 80 10"],
+  [266, 146, "M62 22 81 8 88 30"],
+];
+export function TakeFlightDrawing() {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 90 65"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg viewBox="-4 8 364 250" fill="none" aria-hidden="true">
       <g
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="4.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <path d="M5 51c20 8 45-3 34-16-8-9-22 4-10 11 16 9 38-7 45-31M62 20l14-9 3 17" />
+        {WRITING.map(([x, y, d], index) => (
+          <path
+            key={index}
+            d={d}
+            pathLength={1}
+            transform={`translate(${x} ${y})`}
+            style={{ "--i": index } as CSSProperties}
+          />
+        ))}
       </g>
     </svg>
   );
@@ -78,42 +104,6 @@ export function GliderDrawing({ className = "" }: { className?: string }) {
   );
 }
 
-export function ProjectDrawing({ kind }: { kind: string }) {
-  const paths: Record<string, string[]> = {
-    carbon: [
-      "M48 66C21 52 19 25 64 15c6 29-1 49-16 51Z",
-      "M34 78 57 29M44 57l-8-13M49 47l13-3",
-      "M65 59h18v18H62V65M68 65h8M68 71h8",
-    ],
-    grey: [
-      "m17 57 11-27 19 6 9 16 23 9c10 3 13 12 7 16H17Z",
-      "M17 67c27 5 52 1 72 4M34 38l13 3M37 45l14 3M41 52l15 2M23 53l15 9 22-4",
-    ],
-    prizesole: [
-      "m34 23 31 1-3 28-13 11-14-11ZM34 29H22c-2 15 4 20 14 20M65 30h12c1 14-5 20-15 20",
-      "m49 63-1 13M35 79l28-1M13 16l5 4M81 15l-4 6M80 55l6 3",
-    ],
-    verdra: [
-      "M19 32h61v40H18ZM25 39h47v23H26ZM12 77h74l-5 5H16Z",
-      "M49 58c-13-4-15-15 8-17 2 10-2 15-8 17ZM45 62l10-16",
-    ],
-  };
-  return (
-    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
-      <g
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {(paths[kind] || paths.verdra).map((d) => (
-          <path key={d} d={d} />
-        ))}
-      </g>
-    </svg>
-  );
-}
-
 export function PaperPlaneDrawing({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -136,26 +126,6 @@ export function PaperPlaneDrawing({ className = "" }: { className?: string }) {
         strokeLinecap="round"
         strokeDasharray="4 7"
       />
-    </svg>
-  );
-}
-
-export function SunDrawing({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 100 100"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M30 32c15-15 39-6 41 13 4 23-16 33-33 25-20-5-20-24-8-38Z"
-        fill="#f5ee80"
-      />
-      <g stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-        <path d="m49 7-1 12M76 17l-8 10M90 44l-13 2M83 73l-11-8M57 89l-3-12M25 84l7-11M9 57l12-4M15 24l13 8" />
-        <path d="M37 44v3M57 43v3M36 56q12 13 25-1" />
-      </g>
     </svg>
   );
 }

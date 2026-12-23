@@ -13,7 +13,7 @@ npm run dev -- --hostname 127.0.0.1 --port 3107
 ```
 
 Open <http://127.0.0.1:3107>. Each field note also supports a direct link:
-`/#about`, `/#adventure`, `/#projects`, `/#career`, `/#vibes`.
+`/#about`, `/#logbook`, `/#projects`, `/#career`, `/#vibes`.
 
 For the production preview:
 
@@ -43,14 +43,18 @@ Run `npm run format` after editing to apply the shared formatting rules.
 
 Night-light positions are generated ahead of time from the original Earth geometry
 and the shared landmark data. After changing either, run `npm run build:night-lights`.
+The browser downloads `public/models/earth.glb`, which `npm run build:earth` makes from
+the full Blender export in `models-source/` by dropping globes that are never shown.
 `check:night-lights` detects a stale binary; browsers only load the 98 kB result,
 then apply the live sun and shimmer shaders.
 
 ## Source map
 
 - `src/app/WorldExperience.tsx`: navigation, world/journal shell, input, sound.
-- `src/app/Modal.tsx`: native dialogs with shared opening, Escape and backdrop behavior.
-- `src/app/SceneErrorBoundary.tsx`: independently isolates world and board rendering failures.
+- `src/app/HomeControls.tsx`, `PlacesMap.tsx`: flight keys, corner map, simple-version offer.
+- `src/app/simple/`: every page as one plain page, without the globe.
+- `src/app/site.ts`, `robots.ts`, `sitemap.ts`: address and search engine settings.
+- `src/app/SceneErrorBoundary.tsx`: isolates globe rendering failures.
 - `src/app/ExplorationGuide.tsx`: exploration instructions and help dialog.
 - `src/app/world/WorldCanvas.tsx`: scene, GLB loading, lighting, inspection and landing.
 - `src/app/world/flight.ts`: spherical flight, eased bank/steering, and UTC sun position.
@@ -65,24 +69,20 @@ then apply the live sun and shimmer shaders.
 - `src/app/journal/projects-sketchbook.css`: loose project sketches and project details.
 - `src/app/InkDrawings.tsx`: editable pen drawings for the glider and projects.
 - `src/app/globals.css`: shared paper/ink language and responsive shell.
-- `src/app/world-presentation.css`: atlas opening, centered globe, and Explore menu.
+- `src/app/world-presentation.css`: atlas opening, centered globe, and the "or visit" links.
 - `public/fonts/`: self-hosted handwriting fonts and licenses.
 
-The Adventure board and world use actual R3F/Three.js. The board loads a local
-Blender GLB with nine physical photo prints, clips, a Spalding TF-1000 basketball,
-a crinkled XXTRA Hot Cheetos bag, plants, Jean Kirstein and lights. Separate
-portrait geometry keeps wires and bulbs unstretched, with matte ambient/direct lighting. Bounded tugs move and tilt the actual
-objects; reduced motion keeps them still. Gallery controls remain usable over
-matching desktop/phone stills if the asset or WebGL fails. Editable sources,
-individual prop files and regeneration instructions are in
-[the Blender asset folder](../assets/blender/travel-board/README.md).
+The globe uses actual R3F/Three.js. The Logbook is plain HTML: 17 photos in
+album corners, with an inked route that draws as you scroll (see
+`src/app/journal/LogbookRoute.tsx`). Its stops and captions live in
+`src/content/logbook.ts`.
 Wind audio starts from the flight gesture, follows speed, and fades out when
 paused, landed, in notes or in a background tab. The speaker mutes it. There is
 no soundtrack or served music file.
 
 See [review notes](../docs/redesign/REVIEW.md) for what to try and the remaining
 provisional choices, and [the toolkit](../docs/redesign/TOOLKIT.md) for research.
-This preview sets `noindex`; review that setting when publication is authorized.
+Search engines may index the site; `/simple` holds the full text for them.
 
 About and Vibes share `src/app/journal/loose-notes.css` for upright handwriting,
 uneven prose placement and inline drawings.
@@ -93,18 +93,15 @@ Four or fewer reported CPU threads or 4 GB or less reported memory selects
 economy rendering. Missing hints keep normal quality. Sustained flight below
 35 FPS also lowers world rendering once per scene session; idle/demand frames
 are not used to judge performance. Economy uses one canvas pixel per CSS pixel,
-1024px world shadows and 512px board shadows. HTML typography stays at the
+1024px world shadows. HTML typography stays at the
 display’s native resolution. World shadows refresh at 12 Hz normally or 6 Hz
 in economy mode; the live sun forces an immediate refresh. Hidden tabs stop
-both scene render loops.
+the render loop.
 
 `npm run profile:rendering` records actual WebGL draw calls and target sizes in
 `artifacts/performance/rendering.json`. Use `CPU_RATE=4 LOW_POWER=1 npm run
 profile:rendering` to exercise CPU throttling and limited hardware hints. This
 is a repeatable local comparison, not a substitute for testing an older GPU.
-Board web textures are limited to 512px photographs and 1024px packaging; full
-photographs remain available in the viewer and original images stay in the
-Blender source folder. The board export has an 8 MiB regression budget.
 
 `npx playwright test --project=iphone` runs the Safari/WebKit iPhone touch profile,
 including compact, standard, large, and landscape navigation/control checks.

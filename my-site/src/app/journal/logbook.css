@@ -1,0 +1,254 @@
+.logbook-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 30px calc(var(--rule) * 2);
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-hand), cursive;
+}
+.logbook-header {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  padding-top: 10px;
+}
+.logbook-header h1 {
+  margin: 0;
+  font:
+    400 clamp(34px, 4.2vw, 48px) / 1.1 var(--font-display),
+    cursive;
+}
+.logbook-header svg {
+  flex: none;
+  width: 130px;
+}
+.logbook-page li > svg:first-child {
+  display: block;
+  width: 100%;
+  max-width: 176px;
+  height: auto;
+  margin: 0 auto;
+}
+.logbook-page h2 {
+  margin: 0;
+  font:
+    400 clamp(27px, 3vw, 36px) / 1.2 var(--font-display),
+    cursive;
+}
+.logbook-page ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.logbook-page li {
+  position: relative;
+  text-align: center;
+  font:
+    400 23px / 1.2 var(--font-display),
+    cursive;
+}
+/* The photos sit in the middle and everything else is drawn around them. */
+.logbook-collage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, auto);
+  gap: 24px 34px;
+  align-items: center;
+  margin-top: calc(var(--rule) * 1.5);
+}
+.logbook-photos {
+  grid-area: 1 / 2 / 3 / 3;
+  text-align: center;
+}
+.logbook-collage ul {
+  display: contents;
+}
+.sport-skiing {
+  grid-area: 1 / 1;
+}
+.sport-bouldering {
+  grid-area: 2 / 1;
+}
+.sport-surfing {
+  grid-area: 1 / 3 / 3 / 3;
+}
+.point-in {
+  position: absolute;
+  bottom: -6px;
+  right: -26px;
+  width: 46px;
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sport-bouldering .point-in {
+  rotate: -46deg;
+}
+.sport-surfing .point-in {
+  right: auto;
+  left: -26px;
+  scale: -1 1;
+}
+.logbook-loves {
+  margin-top: calc(var(--rule) * 2);
+  text-align: center;
+}
+.logbook-loves ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 26px;
+  margin-top: 22px;
+}
+.pile-stage {
+  position: relative;
+  height: min(66vh, 560px);
+  margin: 30px 0 14px;
+}
+.pile-print {
+  position: absolute;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  padding: 9px 9px 12px;
+  background: #fffefa;
+  border: 1px solid #d9dcd6;
+  box-shadow: 3px 5px 8px #26354520;
+  transform: rotate(var(--tilt));
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.25),
+    translate 260ms cubic-bezier(0.2, 0.9, 0.3, 1.25),
+    rotate 260ms cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+.pile-print img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 520px);
+  max-height: calc(min(66vh, 560px) - 90px);
+  -webkit-user-drag: none;
+}
+.pile-print[data-depth="0"] {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.pile-print[data-depth="0"]:active {
+  cursor: grabbing;
+  transform: rotate(var(--tilt)) scale(1.02);
+}
+.pile-print[data-held] {
+  transition: none;
+}
+.pile-print[data-returned] {
+  animation: print-return 260ms cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.pile-thrown {
+  z-index: 9;
+  pointer-events: none;
+  animation: print-throw 420ms cubic-bezier(0.3, 0.6, 0.6, 1) forwards;
+}
+@keyframes print-throw {
+  from {
+    translate: var(--from-x) var(--from-y);
+    rotate: var(--from-turn);
+  }
+  to {
+    translate: calc(var(--side) * 110vw) 90px;
+    rotate: calc(var(--side) * 38deg);
+  }
+}
+@keyframes print-return {
+  from {
+    translate: -70vw 60px;
+    rotate: -24deg;
+  }
+}
+.pile-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+.pile-controls p {
+  width: min(330px, 56vw);
+  margin: 0;
+}
+.pile-caption {
+  display: block;
+  font:
+    400 25px / 1.2 var(--font-display),
+    cursive;
+}
+.pile-count {
+  font-size: 18px;
+}
+.pile-controls button {
+  width: 68px;
+  height: 52px;
+  padding: 6px;
+}
+.pile-controls button:active {
+  transform: scale(0.92);
+}
+.pile-controls svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 900px) {
+  .logbook-collage {
+    display: block;
+  }
+  .logbook-collage ul,
+  .logbook-loves ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+    margin-top: 26px;
+  }
+  .logbook-collage li {
+    grid-area: auto;
+  }
+  .logbook-page li:last-child:nth-child(odd) {
+    grid-column: 1 / 3;
+  }
+  .point-in {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .logbook-page {
+    padding: 0 16px calc(var(--rule) * 2);
+  }
+  .logbook-header {
+    gap: 14px;
+  }
+  .logbook-header svg {
+    width: 92px;
+  }
+  .logbook-page li {
+    font-size: 23px;
+  }
+  .pile-stage {
+    height: 440px;
+  }
+  .pile-print img {
+    max-height: 370px;
+  }
+  .pile-controls {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pile-print {
+    transition: none;
+  }
+}

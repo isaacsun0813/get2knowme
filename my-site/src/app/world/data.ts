@@ -24,9 +24,9 @@ export const places = [
     position: [0.46914, 20.18864, 18.88305],
   },
   {
-    id: "adventure",
+    id: "logbook",
     city: "Zurich",
-    title: "Adventure",
+    title: "Logbook",
     node: "Zurich_Pin",
     position: [18.11929, 20.7236, -2.57136],
   },
@@ -40,22 +40,20 @@ export const places = [
 ] as const;
 
 export type PageId = (typeof places)[number]["id"];
-export type WorldMode = "overview" | "flying" | "inspect";
+// "gliding" is the autopilot flight to a chosen place, which then opens.
+export type WorldMode = "overview" | "flying" | "gliding";
 export type FlightInput = {
   forward: boolean;
   left: boolean;
   right: boolean;
   brake: boolean;
 };
-export type FlightCommand = {
-  action: "land" | "takeoff";
-  sequence: number;
-};
 export type FlightStatus = {
   position: [number, number, number];
   speed: number;
   nearest: PageId;
   landed: boolean;
+  canLand: boolean;
 };
 export const landingPosition: [number, number, number] = [
   19.90553, 19.24695, -0.86281,

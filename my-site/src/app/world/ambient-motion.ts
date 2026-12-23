@@ -2,7 +2,6 @@ import * as THREE from "three";
 
 export function createAmbientMotion(scene: THREE.Group) {
   const northwestern = scene.getObjectByName("Chicago_N");
-  const northwesternRest = northwestern?.position.clone();
   const tree = new THREE.Group();
   tree.name = "Saratoga_breeze";
   tree.position.set(-0.3, -1.45651, -0.775);
@@ -36,11 +35,7 @@ export function createAmbientMotion(scene: THREE.Group) {
   });
   return {
     update(time: number) {
-      if (northwestern && northwesternRest) {
-        northwestern.rotation.y = Math.sin(time * 0.45) * 0.14;
-        northwestern.position.y =
-          northwesternRest.y + Math.sin(time * 0.8) * 0.035;
-      }
+      if (northwestern) northwestern.rotation.y = Math.sin(time * 0.45) * 0.14;
       tree.rotation.z = Math.sin(time * 0.7) * 0.018;
       tree.rotation.x = Math.sin(time * 0.5) * 0.012;
       for (const { mesh, rest, kind } of surfaces) {

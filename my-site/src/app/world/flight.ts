@@ -34,6 +34,59 @@ export function stepFlight(
     .normalize();
 }
 
+// Autopilot: the great-circle route from where the glider is to a place.
+export function createGlide(
+  state: FlightState,
+  place: [number, number, number],
+) {
+  const from = state.normal.clone();
+  const to = new Vector3(...place).normalize();
+  const angle = from.angleTo(to);
+  const axis = new Vector3().crossVectors(from, to);
+  if (axis.lengthSq() < 1e-8) axis.crossVectors(from, state.forward);
+  axis.normalize();
+  return {
+    from,
+    axis,
+    angle,
+    elapsed: 0,
+    // Never shorter than the camera's own move into flight.
+    duration: 1.9 + angle * 0.55,
+    heading: new Vector3(),
+  };
+}
+
+export type Glide = ReturnType<typeof createGlide>;
+
+export function stepGlide(state: FlightState, glide: Glide, elapsed: number) {
+  const dt = MathUtils.clamp(elapsed, 0, 0.05);
+  glide.elapsed = Math.min(glide.duration, glide.elapsed + dt);
+  const progress = MathUtils.smootherstep(glide.elapsed / glide.duration, 0, 1);
+  state.normal
+    .copy(glide.from)
+    .applyAxisAngle(glide.axis, glide.angle * progress)
+    .normalize();
+  if (glide.angle > 0.02) {
+    glide.heading.crossVectors(glide.axis, state.normal).normalize();
+    const turn = Math.atan2(
+      state.axis.crossVectors(state.forward, glide.heading).dot(state.normal),
+      state.forward.dot(glide.heading),
+    );
+    state.forward.applyAxisAngle(state.normal, turn * (1 - Math.exp(-5 * dt)));
+    state.bank = MathUtils.damp(
+      state.bank,
+      MathUtils.clamp(turn, -1, 1) * 0.24,
+      4,
+      dt,
+    );
+  }
+  state.forward
+    .addScaledVector(state.normal, -state.forward.dot(state.normal))
+    .normalize();
+  state.speed = glide.elapsed < glide.duration ? 5 : 0;
+  return glide.elapsed === glide.duration;
+}
+
 export function sunDirection(date: Date): [number, number, number] {
   const year = date.getUTCFullYear();
   const start = Date.UTC(year, 0, 1);
