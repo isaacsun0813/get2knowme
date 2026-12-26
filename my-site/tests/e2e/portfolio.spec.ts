@@ -298,7 +298,7 @@ test("the map can be cancelled, and a glide can be skipped or stopped", async ({
   ).toBeVisible();
   await expect(page.locator(".journal-view")).toHaveCount(0);
   await visit(page, "Vibes");
-  await page.getByRole("button", { name: "Open now" }).click();
+  await page.getByRole("button", { name: "Open Vibes" }).click();
   await expect(page).toHaveURL(/#vibes$/);
 });
 

@@ -26,8 +26,9 @@ found it too complex. "Take flight", drawn in the same pen as the
 globe logo (`TakeFlightDrawing`), sits at the bottom left with animated WASD keys above it that go down with the real keys, and
 the map is a small drawn button in the bottom-right corner. After a few seconds a small
 bubble offers `/simple`, the whole site as one plain page (`HomeControls.tsx`). The map (`PlacesMap.tsx`, also M in flight) and the landmarks themselves
-start an autopilot glide (`gliding` mode) that opens the page on arrival; "Open now"
-skips it. The no-WebGL fallback lists pages directly. The wind
+start an autopilot glide (`gliding` mode) that opens the page on arrival. In the
+air, the city name stands above the page name ("about me" plus an Enter key, or an arrow on
+touch), which opens it early. Isaac found it all on one line with "Open" cluttered, but wants the city kept. The no-WebGL fallback lists pages directly. The wind
 speaker sits in the top-right corner. Page wording lives in `my-site/src/content/`
 (one file per page) so Isaac can edit text without touching layout code. The latest globe review rejects near-black shading and paper overlays.
 Use broad neutral fill and a softer live sun, retaining visible blue/green night

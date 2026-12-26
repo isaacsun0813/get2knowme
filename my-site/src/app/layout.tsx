@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   ...pageMetadata(
     "/",
-    "Isaac Sun, machine learning engineer | Isaac's World",
+    "Isaac Sun | Isaac's World",
     `${SUMMARY} Fly around a small world of career, projects and adventures.`,
   ),
   // Proves to Google Search Console who owns the site. Removing it ends access.
