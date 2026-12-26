@@ -118,6 +118,7 @@ with `npm run check:night-lights`. Do not move surface raycasting back into rend
 Use `npm run format` / `npm run format:check` for source styling. Graphics
 error isolation is shared in `SceneErrorBoundary`; keep the globe in its own boundary instance.
 
+Touch devices start on a lighter globe (`QUALITY` in `world/render-quality.ts`).
 Keep adaptive quality measurements limited to continuous, unpaused flight.
 Overview uses demand rendering, so its intentional idle frame rate
 must not trigger quality changes. Preserve live sun invalidation when caching

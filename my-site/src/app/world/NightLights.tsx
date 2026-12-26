@@ -6,14 +6,10 @@ import * as THREE from "three";
 
 export default function NightLights({
   sun,
-  paused,
   reducedMotion,
-  flying,
 }: {
   sun: THREE.Vector3;
-  paused: boolean;
   reducedMotion: boolean;
-  flying: boolean;
 }) {
   const data = useLoader(
     THREE.FileLoader,
@@ -22,7 +18,7 @@ export default function NightLights({
       loader.setResponseType("arraybuffer");
     },
   ) as ArrayBuffer;
-  const { invalidate, gl } = useThree();
+  const { gl } = useThree();
   const geometry = useMemo(() => {
     const buffer = new THREE.InterleavedBuffer(new Float32Array(data), 5);
     const geometry = new THREE.BufferGeometry();
@@ -93,11 +89,6 @@ export default function NightLights({
     material.uniforms.time.value = reducedMotion ? 0 : clock.elapsedTime;
     material.uniforms.pixelRatio.value = gl.getPixelRatio();
   });
-  useEffect(() => {
-    if (paused || reducedMotion || flying) return;
-    const timer = window.setInterval(invalidate, 125);
-    return () => window.clearInterval(timer);
-  }, [paused, reducedMotion, flying, invalidate]);
   useEffect(
     () => () => {
       geometry.dispose();
