@@ -37,17 +37,15 @@ export default function PenguinsPage() {
   return (
     <article className="penguins-page">
       <h1>{penguins.title}</h1>
-      <p>{penguins.why}</p>
       <canvas
         ref={canvas}
         width={STAGE.width}
         height={STAGE.height}
         role="img"
-        aria-label="Two pixel penguins on the ice blow a big wave toward a chick, who rides over it"
+        aria-label="Two pixel penguins hop on the ice and make a wave, and a chick rides over it"
         onClick={play}
       />
       <button onClick={play}>{penguins.button}</button>
-      <p>{penguins.fact}</p>
     </article>
   );
 }

@@ -551,7 +551,9 @@ test("the penguins page draws a wave and passes accessibility checks", async ({
   page,
 }) => {
   await page.goto("/#penguins");
-  await expect(page.getByRole("heading", { name: "penguins!" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /I like penguins/ }),
+  ).toBeVisible();
   const stage = page.locator(".penguins-page canvas");
   const picture = () =>
     stage.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());

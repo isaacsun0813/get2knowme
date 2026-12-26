@@ -19,8 +19,8 @@ const WATER = "#6fbce8";
 const WATER_LIGHT = "#a9dcf5";
 
 const ICE_TOP = 80;
-const JET_START = 0.5;
-const JET_END = 2.3;
+// Everyone hops, and the landing pushes the wave across the ice.
+const LANDING = 0.5;
 const WAVE_START = 86;
 
 type Pen = CanvasRenderingContext2D;
@@ -61,7 +61,7 @@ function outlined(
 }
 
 // Eye, blush, beak and smile, looking right. `x` and `y` are the face's middle.
-function face(pen: Pen, x: number, y: number, big: boolean, open: boolean) {
+function face(pen: Pen, x: number, y: number, big: boolean) {
   const eye = big ? 3 : 2;
   for (const at of big ? [-5, 6] : [-4, 4]) {
     box(pen, x + at, y - 3, eye, eye + 1, LINE);
@@ -71,14 +71,9 @@ function face(pen: Pen, x: number, y: number, big: boolean, open: boolean) {
   box(pen, x + (big ? 9 : 6), y + 2, 2, 2, PINK);
   const beak = big ? 5 : 3;
   box(pen, x, y, beak, 2, ORANGE);
-  if (open) {
-    box(pen, x - 1, y + 2, beak + 2, 3, LINE);
-    box(pen, x, y + 3, beak, 1, CORAL);
-  } else {
-    box(pen, x - 2, y + 2, 1, 1, LINE);
-    box(pen, x - 1, y + 3, beak + 2, 1, LINE);
-    box(pen, x + beak + 1, y + 2, 1, 1, LINE);
-  }
+  box(pen, x - 2, y + 2, 1, 1, LINE);
+  box(pen, x - 1, y + 3, beak + 2, 1, LINE);
+  box(pen, x + beak + 1, y + 2, 1, 1, LINE);
 }
 
 function feet(pen: Pen, x: number, y: number, gap: number, size: number) {
@@ -88,9 +83,9 @@ function feet(pen: Pen, x: number, y: number, gap: number, size: number) {
   }
 }
 
-function bigPenguin(pen: Pen, x: number, y: number, open: boolean) {
+function bigPenguin(pen: Pen, x: number, y: number, hopping: boolean) {
   feet(pen, x, y, 7, 8);
-  const wing = open ? -7 : 0;
+  const wing = hopping ? -7 : 0;
   outlined(pen, x - 16, y - 20 + wing, 4, 9, COAT);
   outlined(pen, x + 16, y - 20 + wing, 4, 9, COAT);
   outlined(pen, x, y - 19, 16, 17, COAT);
@@ -98,7 +93,7 @@ function bigPenguin(pen: Pen, x: number, y: number, open: boolean) {
   outlined(pen, x + 1, y - 41, 14, 12, COAT);
   box(pen, x - 13, y - 31, 28, 4, COAT);
   oval(pen, x + 3, y - 38, 10, 8, PAPER);
-  face(pen, x + 3, y - 38, true, open);
+  face(pen, x + 3, y - 38, true);
   // Knitted hat.
   oval(pen, x, y - 52, 13, 7, LINE);
   oval(pen, x, y - 52, 12, 6, YELLOW);
@@ -108,16 +103,16 @@ function bigPenguin(pen: Pen, x: number, y: number, open: boolean) {
   outlined(pen, x, y - 60, 3, 3, PAPER);
 }
 
-function smallPenguin(pen: Pen, x: number, y: number, open: boolean) {
+function smallPenguin(pen: Pen, x: number, y: number, hopping: boolean) {
   feet(pen, x, y, 4, 5);
-  const wing = open ? -4 : 0;
+  const wing = hopping ? -4 : 0;
   outlined(pen, x - 10, y - 9 + wing, 2, 5, COAT_LIGHT);
   outlined(pen, x + 10, y - 9 + wing, 2, 5, COAT_LIGHT);
   outlined(pen, x, y - 9, 9, 8, COAT_LIGHT);
   oval(pen, x + 1, y - 7, 6, 6, PAPER);
   outlined(pen, x, y - 21, 10, 9, COAT_LIGHT);
   oval(pen, x + 1, y - 19, 8, 6, PAPER);
-  face(pen, x + 1, y - 20, false, open);
+  face(pen, x + 1, y - 20, false);
   // Scarf.
   box(pen, x - 9, y - 13, 19, 4, LINE);
   box(pen, x - 8, y - 12, 17, 2, CORAL);
@@ -140,18 +135,19 @@ function chick(pen: Pen, x: number, y: number, happy: boolean) {
   box(pen, x + 2, y - 9, 1, 1, LINE);
 }
 
-// Draws the scene `time` seconds after the button press. Before the jet starts
+// Draws the scene `time` seconds after the button press. Before they land
 // and after the wave has left, everyone just stands on the ice.
 export function drawPenguins(pen: Pen, time: number) {
   const { width, height } = STAGE;
   pen.clearRect(0, 0, width, height);
-  const blowing = time > JET_START && time < JET_END;
-  const crest = WAVE_START + Math.max(0, time - JET_START) * 62;
-  const rise = Math.min(1, Math.max(0, time - JET_START) * 1.6);
+  const hopping = time > 0 && time < LANDING;
+  const hop = hopping ? Math.sin((time / LANDING) * Math.PI) : 0;
+  const crest = WAVE_START + Math.max(0, time - LANDING) * 62;
+  const rise = Math.min(1, Math.max(0, time - LANDING) * 1.6);
 
   // Height of the water above the ice: one crest with smaller ones behind it.
   const water = (x: number) => {
-    if (time <= JET_START || x < WAVE_START - 6) return 0;
+    if (time <= LANDING || x < WAVE_START - 6) return 0;
     const ahead = x - crest;
     const front = 25 * Math.exp(-((ahead / (ahead > 0 ? 9 : 17)) ** 2));
     const behind =
@@ -164,7 +160,7 @@ export function drawPenguins(pen: Pen, time: number) {
   };
   // The ice dips under the crest and rocks after it.
   const dip = (x: number) =>
-    time <= JET_START
+    time <= LANDING
       ? 0
       : Math.round(
           3 *
@@ -205,27 +201,10 @@ export function drawPenguins(pen: Pen, time: number) {
     box(pen, x, top - 1, 1, Math.max(1, next), LINE);
   }
 
-  bigPenguin(pen, 30, ICE_TOP + 2, blowing);
-  smallPenguin(pen, 66, ICE_TOP + 2, blowing);
-  if (blowing) {
-    const reach = Math.min(1, (time - JET_START) * 4);
-    const jet = (fromX: number, fromY: number, thick: number, arc: number) => {
-      const end = WAVE_START + 14;
-      for (let x = fromX; x < fromX + (end - fromX) * reach; x++) {
-        const along = (x - fromX) / (end - fromX);
-        const wobble = Math.sin(x / 4 - time * 22) * 1.5 * along;
-        const y = fromY + (ICE_TOP - 6 - fromY) * along ** arc + wobble;
-        const size = Math.round(thick + along * 4);
-        box(pen, x, y - size / 2 - 1, 1, size + 2, LINE);
-        box(pen, x, y - size / 2, 1, size, WATER);
-        box(pen, x, y - size / 2 + 1, 1, 2, WATER_LIGHT);
-      }
-    };
-    jet(40, ICE_TOP - 34, 5, 3.4);
-    jet(73, ICE_TOP - 15, 3, 2);
-  }
+  bigPenguin(pen, 30, ICE_TOP + 2 - Math.round(hop * 9), hopping);
+  smallPenguin(pen, 66, ICE_TOP + 2 - Math.round(hop * 13), hopping);
   // Spray off the crest.
-  if (time > JET_START && crest < width + 20)
+  if (time > LANDING && crest < width + 20)
     for (let drop = 0; drop < 9; drop++) {
       const age = (time * 1.7 + drop * 0.37) % 1;
       const x = crest + 4 + age * (6 + (drop % 4) * 5);

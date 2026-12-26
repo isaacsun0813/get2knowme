@@ -3,18 +3,12 @@
   margin: 0 auto;
   padding: var(--rule) 40px calc(var(--rule) * 2);
   color: var(--ink);
-  font:
-    27px / var(--rule) var(--font-hand),
-    cursive;
 }
 .penguins-page h1 {
   margin: 0;
   font:
     400 42px / var(--rule) var(--font-display),
     cursive;
-}
-.penguins-page p {
-  margin: var(--rule) 0 0;
 }
 .penguins-page canvas {
   display: block;
@@ -45,7 +39,6 @@
 @media (max-width: 700px) {
   .penguins-page {
     padding: var(--rule) 24px calc(var(--rule) * 2);
-    font-size: 24px;
   }
   .penguins-page h1 {
     font-size: 36px;
