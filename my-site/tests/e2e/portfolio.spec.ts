@@ -288,7 +288,6 @@ test("the map can be cancelled, and a glide can be skipped or stopped", async ({
   await page.keyboard.press("m");
   const map = page.getByRole("navigation", { name: "Map of places" });
   await expect(map.getByRole("button")).toHaveCount(5);
-  await expect(map).not.toContainText("penguins");
   await page.keyboard.press("Escape");
   await expect(map).toHaveCount(0);
   await expect(page.locator("[data-map-toggle]")).toBeFocused();
@@ -545,25 +544,4 @@ test("the career map opens one stop at a time by pointer and keyboard", async ({
   await page.keyboard.press("ArrowRight");
   await expect(note).toHaveText("Meta");
   await expect(stops.nth(1)).toBeFocused();
-});
-
-test("the penguins page draws a wave and passes accessibility checks", async ({
-  page,
-}) => {
-  await page.goto("/#penguins");
-  await expect(
-    page.getByRole("heading", { name: /I like penguins/ }),
-  ).toBeVisible();
-  const stage = page.locator(".penguins-page canvas");
-  const picture = () =>
-    stage.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
-  await page.waitForTimeout(4600);
-  const resting = await picture();
-  await page.getByRole("button", { name: "make a wave" }).click();
-  await expect.poll(picture).not.toBe(resting);
-  await expect(page).toHaveTitle(/Isaac Sun/);
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
-  expect(violations).toEqual([]);
 });

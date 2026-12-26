@@ -10,7 +10,6 @@ dev server reloads the page.
 | Career   | `career.ts`   |
 | Logbook  | `logbook.ts`  |
 | Vibes    | `vibes.ts`    |
-| Penguins | `penguins.ts` |
 
 Other text:
 

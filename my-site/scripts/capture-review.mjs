@@ -10,7 +10,6 @@ const pages = {
   projects: "Things I've built",
   career: "how I got here",
   vibes: "i wanted to fly.",
-  penguins: "I like penguins, they're adorable",
 };
 for (const [engine, launcher] of Object.entries({ chromium, webkit })) {
   const browser = await launcher.launch();

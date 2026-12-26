@@ -37,21 +37,9 @@ export const places = [
     node: "Shanghai_Pin",
     position: [-10.97221, 13.57419, -21.14728],
   },
-  {
-    id: "penguins",
-    city: "Antarctica",
-    title: "Penguins",
-    // Drawn by Penguins.tsx, so unlike the others it is not in the GLB.
-    node: "Penguin_colony",
-    position: [0, -25.9, 0],
-  },
 ] as const;
 
 export type PageId = (typeof places)[number]["id"];
-// The penguins are a surprise for people who fly to the south pole, so no menu
-// lists them.
-export type ListedPageId = Exclude<PageId, "penguins">;
-export const listedPlaces = places.filter((place) => place.id !== "penguins");
 // "gliding" is the autopilot flight to a chosen place, which then opens.
 export type WorldMode = "overview" | "flying" | "gliding";
 export type FlightInput = {
