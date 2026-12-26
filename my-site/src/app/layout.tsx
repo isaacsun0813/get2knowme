@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     `${SUMMARY} Fly around a small world of career, projects and adventures.`,
   ),
   // Proves to Google Search Console who owns the site. Removing it ends access.
-  verification: { google: "nLspFR1YRKprkx1pYyMUQNTKWrVIyg2-1pbqVqTpTc8" },
+  verification: { google: "-CuN2lkNZ-PLHOOZZWK4NA5RaDuRUn2VEGcUsfoZ0NE" },
 };
 
 // Tells search engines that the site, GitHub, LinkedIn and Substack are all the
