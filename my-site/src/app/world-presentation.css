@@ -448,11 +448,27 @@
   .atlas-opening-glider {
     margin-left: 140px;
   }
+  /* On a phone these sit over the globe, where bare text gets lost on the land. */
+  .flight-topline > button,
   .place-actions {
-    top: calc(var(--header-height) + 68px);
-    gap: 0 16px;
+    background: #f9f9f0e6;
+    border-radius: 10px 7px 11px 8px;
+  }
+  .flight-topline > button {
+    padding: 9px 12px;
+    margin-left: -12px;
+  }
+  .place-actions {
+    top: calc(var(--header-height) + 78px);
+    left: calc(5vw - 12px);
+    width: max-content;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 6px 14px 0 12px;
+    gap: 0;
   }
   .place-actions h2 {
+    flex-basis: auto;
     font-size: 28px;
   }
   .place-actions .place-open {

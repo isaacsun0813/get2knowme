@@ -32,7 +32,7 @@ import Penguins from "./Penguins";
 import { freezeAntarctica } from "./antarctica";
 import { useWebGLContextLoss } from "./useWebGLContextLoss";
 import { useShadowBudget } from "./useShadowBudget";
-import { isLimitedHardware } from "./render-quality";
+import { QUALITY, startingQuality, type Quality } from "./render-quality";
 import { animateCodi, createCodi } from "./codi";
 import { createAmbientMotion } from "./ambient-motion";
 import { createCameraTravel, stepCameraTravel } from "./camera-motion";
@@ -325,7 +325,7 @@ function SkyTint({ sun }: { sun: THREE.Vector3 }) {
   return null;
 }
 
-function WorldScene(props: Props & { economy: boolean }) {
+function WorldScene(props: Props & { quality: Quality }) {
   const {
     mode,
     paused,
@@ -337,8 +337,8 @@ function WorldScene(props: Props & { economy: boolean }) {
     onReady,
     onError,
     reducedMotion,
-    economy,
   } = props;
+  const { shadowSize, shadowRate } = QUALITY[props.quality];
   const pilotGLTF = useGLTF("/models/paraglider-isaac.glb");
   const pilotScene = useMemo(() => clone(pilotGLTF.scene), [pilotGLTF.scene]);
   const pilotCenter = useMemo(
@@ -393,7 +393,7 @@ function WorldScene(props: Props & { economy: boolean }) {
   );
   const sunlight = useRef<THREE.DirectionalLight>(null);
   useWebGLContextLoss(onError);
-  useShadowBudget(sunlight, economy ? 1024 : 2048, economy ? 6 : 12);
+  useShadowBudget(sunlight, shadowSize, shadowRate);
 
   useEffect(() => {
     actions.Glide?.play();
@@ -649,7 +649,7 @@ function WorldScene(props: Props & { economy: boolean }) {
         color="#fff9ef"
         castShadow
         shadow-autoUpdate={false}
-        shadow-mapSize={economy ? [1024, 1024] : [2048, 2048]}
+        shadow-mapSize={[shadowSize, shadowSize]}
         shadow-camera-left={-42}
         shadow-camera-right={42}
         shadow-camera-top={42}
@@ -668,12 +668,7 @@ function WorldScene(props: Props & { economy: boolean }) {
       />
       <Atmosphere sun={scratch.sun} />
       <SkyTint sun={scratch.sun} />
-      <NightLights
-        sun={scratch.sun}
-        paused={paused}
-        reducedMotion={reducedMotion}
-        flying={mode !== "overview"}
-      />
+      <NightLights sun={scratch.sun} reducedMotion={reducedMotion} />
       <Birds paused={paused} reducedMotion={reducedMotion} />
       <Penguins
         paused={paused}
@@ -711,14 +706,14 @@ function WorldScene(props: Props & { economy: boolean }) {
 }
 
 const WorldCanvas = memo(function WorldCanvas(props: Props) {
-  const [economy, setEconomy] = useState(() => isLimitedHardware(navigator));
+  const [quality, setQuality] = useState(startingQuality);
   return (
     <Canvas
       frameloop={
         props.paused ? "never" : props.mode === "overview" ? "demand" : "always"
       }
       shadows
-      dpr={[1, economy ? 1 : 1.6]}
+      dpr={[1, QUALITY[quality].pixelRatio]}
       camera={{ position: [-33, 55, 60], fov: 42, near: 0.1, far: 500 }}
       gl={{
         antialias: true,
@@ -731,13 +726,13 @@ const WorldCanvas = memo(function WorldCanvas(props: Props) {
       }
     >
       <Suspense fallback={null}>
-        <WorldScene {...props} economy={economy} />
-        {props.mode === "flying" && !props.paused && !economy && (
+        <WorldScene {...props} quality={quality} />
+        {props.mode !== "overview" && !props.paused && quality !== "low" && (
           <PerformanceMonitor
             ms={400}
             iterations={5}
             bounds={() => [35, 55]}
-            onDecline={() => setEconomy(true)}
+            onDecline={() => setQuality("low")}
           />
         )}
       </Suspense>
