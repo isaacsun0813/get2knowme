@@ -14,16 +14,10 @@ const WALK_SPEED = 0.16;
 const GREETING_RANGE = 0.45;
 const south = new THREE.Vector3(0, -1, 0);
 
-// Five walk around the pond in a loose line. A pair stands with a chick.
+// A big one and a small one waddle around the pond together.
 const COLONY = [
-  { at: 0, size: 1 },
-  { at: 0.62, size: 0.92 },
-  { at: 1.2, size: 1.05 },
-  { at: 1.85, size: 0.96 },
-  { at: 2.4, size: 0.7 },
-  { stand: [2.75, 0.75], face: 3.5, size: 1.08 },
-  { stand: [2.95, -0.35], face: 2.9, size: 1 },
-  { stand: [2.35, 0.2], face: 3.2, size: 0.55 },
+  { at: 0.75, size: 1.55 },
+  { at: 0, size: 1.05 },
 ];
 
 function blob(
@@ -83,8 +77,6 @@ const floeShape = () =>
       new THREE.CylinderGeometry(POND, POND, 0.02, 9).translate(0, 0.02, 0),
       "#4fa3d8",
     ),
-    blob("#ffffff", [0.6, 0.45, 0.5], [-2.7, 0.1, -1.5]),
-    blob("#ffffff", [0.4, 0.3, 0.45], [-2.3, 0.05, -2.1]),
   ]);
 
 export default function Penguins({
@@ -155,19 +147,13 @@ export default function Penguins({
     const { body, wing, matrix } = scratch;
     COLONY.forEach((one, index) => {
       const step = time.current * 5 + index * 1.9;
-      const walking = one.stand ? 0.25 : 1;
-      if (one.stand) {
-        body.position.set(one.stand[0], 0, one.stand[1]);
-        body.rotation.set(0, one.face, 0);
-      } else {
-        const angle = one.at! + time.current * WALK_SPEED;
-        body.position.set(Math.cos(angle) * PATH, 0, -Math.sin(angle) * PATH);
-        body.rotation.set(0, angle + Math.PI / 2, 0);
-      }
-      body.rotateX(Math.sin(step) * 0.13 * walking);
+      const angle = one.at + time.current * WALK_SPEED;
+      body.position.set(Math.cos(angle) * PATH, 0, -Math.sin(angle) * PATH);
+      body.rotation.set(0, angle + Math.PI / 2, 0);
+      body.rotateX(Math.sin(step) * 0.13);
       // Lean back a little, so their faces show from above.
       body.rotateZ(0.3);
-      body.scale.setScalar(one.size * 1.15);
+      body.scale.setScalar(one.size);
       body.updateMatrix();
       bodies.current!.setMatrixAt(index, body.matrix);
       const flap =

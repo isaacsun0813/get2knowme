@@ -68,8 +68,8 @@ Content lives in `src/content/logbook.ts`.
 The world reacts to the glider (`world/summit-snow.ts`): crossing the Zurich summit blows snow off. Braking over the meadow lands. Isaac
 found landmarks jumping up and down odd: do not bring that back.
 
-Antarctica is ice (`world/antarctica.ts` tints it; the GLB is unchanged) with a small penguin
-colony at the pole (`world/Penguins.tsx`): penguins are his favorite animal. They flap when
+Antarctica is ice (`world/antarctica.ts` tints it; the GLB is unchanged) with two
+penguins at the pole (`world/Penguins.tsx`): penguins are his favorite animal. They flap when
 the glider passes, and flying there offers the Penguins page
 (`journal/PenguinsPage.tsx`). Keep that page out of the map, `/simple` and `/llms.txt`: he wants
 it found only by flying. Its pixel penguins are original characters.
