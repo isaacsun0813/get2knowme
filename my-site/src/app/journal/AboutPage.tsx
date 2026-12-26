@@ -10,16 +10,8 @@ export default function AboutPage() {
         <svg className="about-rule" viewBox="0 0 300 18" aria-hidden="true">
           <path d="M3 12 Q143 2 294 5 M10 16 Q150 6 285 10" />
         </svg>
-        <p className="about-lead">
-          {about.lead.before}
-          <span className="about-highlight">{about.lead.highlight}</span>
-          {about.lead.after}
-        </p>
-        <div className="about-bio">
-          {about.bio.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
+        <p className="about-bio">{about.bio}</p>
+        <p className="about-bio">{about.interests}</p>
         <a
           className="about-writing"
           href={about.writing.href}

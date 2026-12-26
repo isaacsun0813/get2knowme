@@ -10,13 +10,20 @@ import { career } from "@/content/career";
 import { logbook, photos } from "@/content/logbook";
 import { projects, projectsPage } from "@/content/projects";
 import { vibes } from "@/content/vibes";
+import { LINKEDIN, pageMetadata, SITE_URL, SUMMARY } from "../site";
 import "./simple.css";
 
-export const metadata: Metadata = {
-  title: "Isaac Sun: career, projects and adventures",
-  description:
-    "Isaac Sun is a machine learning engineer at Foxglove and a Northwestern computer science graduate, interested in robotics and climate. Career, projects and photos on one page.",
-  alternates: { canonical: "/simple" },
+export const metadata: Metadata = pageMetadata(
+  "/simple",
+  "Isaac Sun: career, projects and adventures",
+  `${SUMMARY} Career, projects and photos on one page.`,
+);
+
+const profile = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: `${SITE_URL}/simple`,
+  mainEntity: { "@id": `${SITE_URL}/#person` },
 };
 
 // Everything on the site as one plain page: no globe and no client code of its
@@ -30,17 +37,12 @@ export default function SimplePage() {
       <header className="simple-intro">
         <div>
           <h1>{about.name}</h1>
-          <p className="simple-lead">
-            {about.lead.before}
-            <mark>{about.lead.highlight}</mark>
-            {about.lead.after}
-          </p>
-          {about.bio.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
+          <p className="simple-bio">{about.bio}</p>
+          <p>{about.interests}</p>
           <p className="simple-links">
             <a href={career.resume.href}>{career.resume.label}</a>
             <a href={projectsPage.github.href}>GitHub</a>
+            <a href={LINKEDIN}>LinkedIn</a>
             <a href={about.writing.href}>Substack</a>
           </p>
         </div>
@@ -118,6 +120,10 @@ export default function SimplePage() {
         <p>{vibes.closing}</p>
         <p>{vibes.signature}</p>
       </section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(profile) }}
+      />
     </main>
   );
 }
