@@ -32,6 +32,8 @@ export const metadata: Metadata = {
     "Isaac Sun, machine learning engineer | Isaac's World",
     `${SUMMARY} Fly around a small world of career, projects and adventures.`,
   ),
+  // Proves to Google Search Console who owns the site. Removing it ends access.
+  verification: { google: "nLspFR1YRKprkx1pYyMUQNTKWrVIyg2-1pbqVqTpTc8" },
 };
 
 // Tells search engines that the site, GitHub, LinkedIn and Substack are all the
