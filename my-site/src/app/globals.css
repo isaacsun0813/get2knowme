@@ -95,6 +95,14 @@ svg {
 .skip-link:focus {
   top: 10px;
 }
+.no-script {
+  position: relative;
+  z-index: 90;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 100px 24px 24px;
+  font-size: 22px;
+}
 @keyframes fade-in {
   from {
     opacity: 0;

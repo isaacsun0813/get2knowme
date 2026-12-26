@@ -575,7 +575,6 @@ export default function WorldExperience() {
           inert={sheetMotion === "closing"}
           onAnimationEnd={endSheetAnimation}
         >
-          <span className="journal-roll" aria-hidden="true" />
           <div className="journal-toolbar">
             <button
               ref={journalBackButton}

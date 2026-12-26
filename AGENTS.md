@@ -68,14 +68,18 @@ Content lives in `src/content/logbook.ts`.
 The world reacts to the glider (`world/summit-snow.ts`): crossing the Zurich summit blows snow off. Braking over the meadow lands. Isaac
 found landmarks jumping up and down odd: do not bring that back.
 
+Antarctica is ice (`world/antarctica.ts` tints it; the GLB is unchanged) with two
+penguins at the pole (`world/Penguins.tsx`): penguins are his favorite animal. They flap when
+the glider passes. Isaac tried a Penguins page and cut it: do not bring it back.
+
 Three small flocks of birds circle the globe (`world/Birds.tsx`) and hold still when paused
 or with reduced motion. Isaac tried a throwable paper plane that circled the globe and found it weird: keep the
 plane on Vibes a still drawing. He passed on photos around the globe, thermals and live
 power-grid data as too much or too complex.
 
-Pages open like a letter arriving: the sheet drops in rolled, drifts, then unrolls
-(`sheet-motion.css`, keyed on `data-motion` on `.journal-view`), and rolls up and lifts
-away on close. Reduced motion uses a plain fade. The sheet is rotated and translated, so
+Pages are sheets of paper that slide up over the globe a little crooked and straighten
+(`sheet-motion.css`, keyed on `data-motion` on `.journal-view`), then slide back down on
+close. Isaac disliked the earlier roll that dropped in and unrolled. Reduced motion uses a plain fade. The sheet is rotated and translated, so
 no page may hold a Canvas.
 
 Every page has the lined paper background (`--ruling` in `globals.css`), by Isaac's
