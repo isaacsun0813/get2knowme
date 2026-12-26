@@ -1,5 +1,5 @@
 import PhotoPile from "./PhotoPile";
-import { Doodle, Glider } from "./SketchArt";
+import { Doodle } from "./SketchArt";
 import { logbook } from "@/content/logbook";
 import "./logbook.css";
 
@@ -22,7 +22,6 @@ export default function LogbookPage() {
     <article className="logbook-page">
       <header className="logbook-header">
         <h1>{logbook.title}</h1>
-        <Glider />
       </header>
       <div className="logbook-collage">
         <section className="logbook-photos">

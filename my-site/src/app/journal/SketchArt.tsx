@@ -112,10 +112,9 @@ export const pen = {
   "aria-hidden": true,
 } as const;
 
-// The glider: the career map's marker and the Logbook's title drawing.
-export function Glider() {
+function Paraglider() {
   return (
-    <svg viewBox="0 0 240 200" {...pen}>
+    <>
       <path
         d="M12 78 112 148M46 62 114 146M84 64 118 144M160 64 124 144M196 60 128 146M230 77 130 148"
         stroke={INK}
@@ -153,7 +152,24 @@ export function Glider() {
         stroke={INK}
         strokeWidth="4"
       />
+    </>
+  );
+}
+
+// The career map's marker.
+export function Glider() {
+  return (
+    <svg viewBox="0 0 240 200" {...pen}>
+      <Paraglider />
     </svg>
+  );
+}
+
+function Paragliding() {
+  return (
+    <At x={18} y={34} s={1.6}>
+      <Paraglider />
+    </At>
   );
 }
 
@@ -468,6 +484,7 @@ function Surfing() {
 // Every small drawing shares one 420 by 380 frame. The names are the ids in
 // src/content/logbook.ts.
 const DOODLES = {
+  paragliding: Paragliding,
   skiing: Skiing,
   bouldering: Bouldering,
   surfing: Surfing,

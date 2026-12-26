@@ -2,7 +2,14 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { about } from "@/content/about";
 import { projectsPage } from "@/content/projects";
-import { SITE_URL } from "./site";
+import {
+  EMPLOYER,
+  JOB_TITLE,
+  LINKEDIN,
+  pageMetadata,
+  SITE_URL,
+  SUMMARY,
+} from "./site";
 import "./globals.css";
 
 const handwriting = localFont({
@@ -18,27 +25,55 @@ const display = localFont({
   display: "swap",
 });
 
-const title = "Isaac Sun, machine learning engineer | Isaac's World";
-const description =
-  "Isaac Sun is a machine learning engineer interested in robotics and climate solutions. Fly a paraglider around a small world of career, projects and adventures.";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title,
-  description,
-  alternates: { canonical: "/" },
-  openGraph: { title, description, siteName: "Isaac's World", type: "website" },
+  ...pageMetadata(
+    "/",
+    "Isaac Sun, machine learning engineer | Isaac's World",
+    `${SUMMARY} Fly around a small world of career, projects and adventures.`,
+  ),
 };
 
-const person = {
+// Tells search engines that the site, GitHub, LinkedIn and Substack are all the
+// same person.
+const structuredData = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: about.name,
-  url: SITE_URL,
-  jobTitle: "Machine learning engineer",
-  worksFor: { "@type": "Organization", name: "Foxglove" },
-  alumniOf: { "@type": "CollegeOrUniversity", name: "Northwestern University" },
-  sameAs: [projectsPage.github.href, about.writing.href],
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "Isaac's World",
+      alternateName: about.name,
+      about: { "@id": `${SITE_URL}/#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: about.name,
+      url: SITE_URL,
+      image: `${SITE_URL}/photos/profilePic.jpeg`,
+      description: SUMMARY,
+      jobTitle: JOB_TITLE,
+      worksFor: {
+        "@type": "Organization",
+        name: EMPLOYER,
+        url: "https://foxglove.dev",
+      },
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "Northwestern University",
+      },
+      knowsAbout: [
+        "Machine learning",
+        "Semantic search",
+        "Robotics",
+        "Climate solutions",
+        "Paragliding",
+      ],
+      sameAs: [projectsPage.github.href, LINKEDIN, about.writing.href],
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -50,7 +85,7 @@ export default function RootLayout({
         {children}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
       </body>
     </html>

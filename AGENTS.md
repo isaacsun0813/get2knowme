@@ -68,6 +68,10 @@ Content lives in `src/content/logbook.ts`.
 The world reacts to the glider (`world/summit-snow.ts`): crossing the Zurich summit blows snow off. Braking over the meadow lands. Isaac
 found landmarks jumping up and down odd: do not bring that back.
 
+Antarctica is ice (`world/antarctica.ts` tints it; the GLB is unchanged) with a small penguin
+colony at the pole (`world/Penguins.tsx`): penguins are his favorite animal. They flap when
+the glider passes, and the colony opens the Penguins page (`journal/PenguinsPage.tsx`).
+
 Three small flocks of birds circle the globe (`world/Birds.tsx`) and hold still when paused
 or with reduced motion. Isaac tried a throwable paper plane that circled the globe and found it weird: keep the
 plane on Vibes a still drawing. He passed on photos around the globe, thermals and live

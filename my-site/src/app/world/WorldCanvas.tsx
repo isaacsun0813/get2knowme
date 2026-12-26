@@ -28,6 +28,8 @@ import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import NightLights from "./NightLights";
 import Birds from "./Birds";
+import Penguins from "./Penguins";
+import { freezeAntarctica } from "./antarctica";
 import { useWebGLContextLoss } from "./useWebGLContextLoss";
 import { useShadowBudget } from "./useShadowBudget";
 import { isLimitedHardware } from "./render-quality";
@@ -78,6 +80,14 @@ const TOWER_CLIMB = 2.5;
 const shanghaiNormal = new THREE.Vector3(
   ...places.find((place) => place.id === "vibes")!.position,
 ).normalize();
+
+// The Americas from just above the tropics, so the globe stands upright instead of
+// tipping its north pole at the visitor.
+const FIRST_VIEW = new THREE.Vector3().setFromSphericalCoords(
+  1,
+  THREE.MathUtils.degToRad(90 - 24),
+  THREE.MathUtils.degToRad(-98 + 90),
+);
 
 function Globe({
   active,
@@ -155,6 +165,7 @@ function Globe({
         return material;
       });
       if (object.material.length === 1) object.material = object.material[0];
+      if (materials[0].name === "Ground") freezeAntarctica(object);
     });
     return {
       scene: copy,
@@ -211,7 +222,11 @@ function Globe({
             ? object.material
             : [object.material];
           materials.forEach((material) => material.dispose());
-          if (object.name === "Ocean") object.geometry.dispose();
+          if (
+            object.name === "Ocean" ||
+            materials.some((material) => material.name === "Ground")
+          )
+            object.geometry.dispose();
         }
       });
     },
@@ -273,11 +288,18 @@ function Atmosphere({ sun }: { sun: THREE.Vector3 }) {
 }
 
 // Lights the side of the globe facing the viewer so night-side terrain keeps
-// its shape; the sun light alone decides where day and night fall.
+// its shape; the sun light alone decides where day and night fall. It comes from
+// over the viewer's left shoulder: straight from the camera it looks flat.
+const FILL_FROM = new THREE.Vector3(-0.8, 0.7, 0.8);
 function CameraFill() {
   const light = useRef<THREE.DirectionalLight>(null);
-  useFrame(({ camera }) => light.current?.position.copy(camera.position));
-  return <directionalLight ref={light} intensity={0.6} color="#fff6e8" />;
+  useFrame(({ camera }) =>
+    light.current?.position
+      .copy(FILL_FROM)
+      .applyQuaternion(camera.quaternion)
+      .multiplyScalar(100),
+  );
+  return <directionalLight ref={light} intensity={1.1} color="#ffffff" />;
 }
 
 // Tints the CSS sky behind the canvas by how much of the visible face of the
@@ -386,7 +408,7 @@ function WorldScene(props: Props & { economy: boolean }) {
     gl.domElement.dataset.scene = "isaacs-world";
     gl.domElement.setAttribute(
       "aria-label",
-      "Interactive globe with Isaac’s paraglider and five landmarks",
+      "Interactive globe with Isaac’s paraglider and landmarks",
     );
     onReady();
   }, [gl, onReady]);
@@ -413,10 +435,7 @@ function WorldScene(props: Props & { economy: boolean }) {
           .copy(camera.position)
           .normalize()
           .multiplyScalar(overviewDistance);
-      else
-        goal.pose.position
-          .copy(flight.current.normal)
-          .multiplyScalar(overviewDistance);
+      else goal.pose.position.copy(FIRST_VIEW).multiplyScalar(overviewDistance);
       goal.pose.up.set(0, 1, 0);
       goal.target.set(0, 0, 0);
     } else {
@@ -621,14 +640,13 @@ function WorldScene(props: Props & { economy: boolean }) {
   });
   return (
     <>
-      <ambientLight intensity={0.85} color="#ffffff" />
-      <hemisphereLight args={["#fff1d6", "#e6d8bf", 0.35]} />
+      <ambientLight intensity={0.95} color="#f4f8ff" />
       <CameraFill />
       <directionalLight
         ref={sunlight}
         position={[100, 50, 70]}
-        intensity={1.5}
-        color="#fff8eb"
+        intensity={1.9}
+        color="#fff9ef"
         castShadow
         shadow-autoUpdate={false}
         shadow-mapSize={economy ? [1024, 1024] : [2048, 2048]}
@@ -657,6 +675,13 @@ function WorldScene(props: Props & { economy: boolean }) {
         flying={mode !== "overview"}
       />
       <Birds paused={paused} reducedMotion={reducedMotion} />
+      <Penguins
+        paused={paused}
+        reducedMotion={reducedMotion}
+        flying={mode !== "overview"}
+        flight={flight}
+        onVisit={props.onVisit}
+      />
       <group ref={pilot}>
         <primitive object={pilotScene} scale={0.88} dispose={null} />
         <group ref={wind} visible={false}>

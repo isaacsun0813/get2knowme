@@ -8,6 +8,7 @@ const notes = [
   ["Career", "timeline"],
   ["Logbook", "I'm an adrenaline junkie"],
   ["Vibes", "i wanted to fly."],
+  ["Penguins", "penguins!"],
 ] as const;
 
 async function visit(page: Page, name: string) {
@@ -287,7 +288,7 @@ test("the map can be cancelled, and a glide can be skipped or stopped", async ({
   await sceneReady(page);
   await page.keyboard.press("m");
   const map = page.getByRole("navigation", { name: "Map of places" });
-  await expect(map.getByRole("button")).toHaveCount(5);
+  await expect(map.getByRole("button")).toHaveCount(6);
   await page.keyboard.press("Escape");
   await expect(map).toHaveCount(0);
   await expect(page.locator("[data-map-toggle]")).toBeFocused();

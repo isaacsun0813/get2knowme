@@ -4,7 +4,9 @@
   font-size: 21px;
   line-height: var(--rule);
 }
-.simple-page :is(h1, h2, h3) {
+.simple-page h1,
+.simple-page h2,
+.simple-page h3 {
   margin: 0;
   font-family: var(--font-display), cursive;
   font-weight: 400;
@@ -44,7 +46,7 @@
   width: 100%;
   height: auto;
 }
-.simple-back {
+.simple-page .simple-back {
   margin-bottom: 30px;
 }
 .simple-intro {
@@ -56,13 +58,9 @@
 .simple-page .simple-intro p {
   margin-top: 16px;
 }
-.simple-page .simple-lead {
+.simple-page .simple-bio {
   font-size: 27px;
   line-height: 1.35;
-}
-.simple-lead mark {
-  color: inherit;
-  background: #f8edb9;
 }
 .simple-links {
   display: flex;
@@ -94,9 +92,12 @@
   height: 150px;
   margin-bottom: 12px;
 }
+.simple-page .simple-after {
+  margin-top: 30px;
+}
 .simple-page .simple-doodles {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 170px));
+  grid-template-columns: repeat(4, minmax(0, 170px));
   gap: 16px;
   margin-bottom: 52px;
   text-align: center;
@@ -135,7 +136,7 @@
     grid-template-columns: 1fr;
   }
   .simple-page .simple-doodles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .simple-page .simple-photos {
     columns: 2;

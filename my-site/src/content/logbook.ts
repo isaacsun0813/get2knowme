@@ -2,6 +2,7 @@ export const logbook = {
   title: "I'm an adrenaline junkie",
   photosTitle: "I want to see all the natural beauty the world has to offer",
   sports: [
+    { drawing: "paragliding", name: "paragliding" },
     { drawing: "skiing", name: "skiing" },
     { drawing: "bouldering", name: "bouldering" },
     { drawing: "surfing", name: "surfing" },

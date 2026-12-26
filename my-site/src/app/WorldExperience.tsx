@@ -38,12 +38,14 @@ const LogbookPage = dynamic(() => import("./journal/LogbookPage"));
 const ProjectsPage = dynamic(() => import("./journal/ProjectsPage"));
 const CareerPage = dynamic(() => import("./journal/CareerPage"));
 const VibesPage = dynamic(() => import("./journal/VibesPage"));
+const PenguinsPage = dynamic(() => import("./journal/PenguinsPage"));
 const pages = {
   about: AboutPage,
   logbook: LogbookPage,
   projects: ProjectsPage,
   career: CareerPage,
   vibes: VibesPage,
+  penguins: PenguinsPage,
 };
 
 type SheetMotion = "entering" | "open" | "closing";

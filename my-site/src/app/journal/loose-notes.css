@@ -38,30 +38,10 @@
   stroke-width: 2;
   stroke-linecap: round;
 }
-.about-lead {
-  max-width: 30ch;
-  margin: var(--rule) 0;
-  line-height: var(--rule);
-}
-.about-highlight {
-  background: linear-gradient(
-    transparent 55%,
-    #f5ee8099 55%,
-    #f5ee80b0 90%,
-    transparent 90%
-  );
-}
 .about-bio {
   max-width: 34ch;
   margin: var(--rule) 0 0;
   line-height: var(--rule);
-}
-.about-bio p {
-  margin: 0;
-}
-.about-bio p + p {
-  margin: var(--rule) 0 0 12%;
-  color: #155eaf;
 }
 .about-writing {
   display: block;
@@ -215,15 +195,6 @@
     display: flex;
     flex-direction: column;
     padding: var(--rule) 24px calc(var(--rule) * 2);
-  }
-  .about-lead {
-    margin: var(--rule) 0;
-  }
-  .about-bio {
-    margin: var(--rule) 0 0;
-  }
-  .about-bio p + p {
-    margin-left: 10%;
   }
   .about-writing {
     margin: var(--rule) 0 0;

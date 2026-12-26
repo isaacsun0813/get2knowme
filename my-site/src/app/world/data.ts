@@ -37,6 +37,14 @@ export const places = [
     node: "Shanghai_Pin",
     position: [-10.97221, 13.57419, -21.14728],
   },
+  {
+    id: "penguins",
+    city: "Antarctica",
+    title: "Penguins",
+    // Drawn by Penguins.tsx, so unlike the others it is not in the GLB.
+    node: "Penguin_colony",
+    position: [0, -25.9, 0],
+  },
 ] as const;
 
 export type PageId = (typeof places)[number]["id"];
