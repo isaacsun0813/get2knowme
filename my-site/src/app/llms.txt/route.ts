@@ -2,7 +2,6 @@ import { about } from "@/content/about";
 import { career } from "@/content/career";
 import { logbook } from "@/content/logbook";
 import { projects, projectsPage } from "@/content/projects";
-import { penguins } from "@/content/penguins";
 import { vibes } from "@/content/vibes";
 import { LINKEDIN, SITE_URL, SUMMARY } from "../site";
 
@@ -42,10 +41,6 @@ export function GET() {
       .join("\n"),
     `## ${vibes.title}`,
     [vibes.memory, vibes.today, vibes.closing],
-    `## ${penguins.title}`,
-    penguins.intro,
-    penguins.facts.map((fact) => `- ${fact.text}`).join("\n"),
-    penguins.closing,
   ]
     .flat()
     .join("\n\n");

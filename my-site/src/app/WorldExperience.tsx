@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import {
   emptyInput,
+  listedPlaces,
   places,
   type FlightStatus,
   type PageId,
@@ -421,7 +422,7 @@ export default function WorldExperience() {
                 Every page is still here to explore.
               </p>
               <nav className="fallback-pages" aria-label="Pages">
-                {places.map((place) => (
+                {listedPlaces.map((place) => (
                   <button
                     key={place.id}
                     className="text-button"

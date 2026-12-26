@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { EARTH_RADIUS, type PageId } from "./data";
+import { EARTH_RADIUS } from "./data";
 import type { FlightState } from "./flight";
 
 // Height of the ice floe's top. It covers a gap in the model's land at the pole.
@@ -63,11 +63,12 @@ const penguinShape = () =>
     blob("#2e4053", [0.36, 0.56, 0.4], [0, 0.62, 0]),
     blob("#fffefa", [0.3, 0.46, 0.31], [0.12, 0.57, 0]),
     blob("#2e4053", [0.27, 0.27, 0.27], [0.02, 1.24, 0]),
-    blob("#fffefa", [0.12, 0.13, 0.09], [0.19, 1.24, 0.12]),
-    blob("#fffefa", [0.12, 0.13, 0.09], [0.19, 1.24, -0.12]),
-    blob("#2e4053", [0.035, 0.045, 0.035], [0.3, 1.27, 0.13]),
-    blob("#2e4053", [0.035, 0.045, 0.035], [0.3, 1.27, -0.13]),
-    blob("#efa04f", [0.17, 0.05, 0.07], [0.32, 1.17, 0]),
+    blob("#fffefa", [0.17, 0.19, 0.22], [0.15, 1.22, 0]),
+    blob("#2e4053", [0.04, 0.06, 0.045], [0.29, 1.28, 0.1]),
+    blob("#2e4053", [0.04, 0.06, 0.045], [0.29, 1.28, -0.1]),
+    blob("#f2b3bf", [0.03, 0.035, 0.05], [0.28, 1.17, 0.15]),
+    blob("#f2b3bf", [0.03, 0.035, 0.05], [0.28, 1.17, -0.15]),
+    blob("#efa04f", [0.12, 0.05, 0.07], [0.33, 1.19, 0]),
     blob("#efa04f", [0.18, 0.05, 0.12], [0.14, 0.05, 0.17]),
     blob("#efa04f", [0.18, 0.05, 0.12], [0.14, 0.05, -0.17]),
   ]);
@@ -91,13 +92,11 @@ export default function Penguins({
   reducedMotion,
   flying,
   flight,
-  onVisit,
 }: {
   paused: boolean;
   reducedMotion: boolean;
   flying: boolean;
   flight: RefObject<FlightState>;
-  onVisit: (id: PageId) => void;
 }) {
   const bodies = useRef<THREE.InstancedMesh>(null);
   const flippers = useRef<THREE.InstancedMesh>(null);
@@ -191,11 +190,6 @@ export default function Penguins({
       name="Penguin_colony"
       position={[0, -FLOE_TOP, 0]}
       rotation={[Math.PI, 0, 0]}
-      onClick={(event) => {
-        if (event.delta > 5) return;
-        event.stopPropagation();
-        onVisit("penguins");
-      }}
     >
       <mesh geometry={floe} material={material} />
       <instancedMesh

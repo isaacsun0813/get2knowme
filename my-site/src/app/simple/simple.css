@@ -92,9 +92,6 @@
   height: 150px;
   margin-bottom: 12px;
 }
-.simple-page .simple-after {
-  margin-top: 30px;
-}
 .simple-page .simple-doodles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 170px));

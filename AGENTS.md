@@ -70,7 +70,9 @@ found landmarks jumping up and down odd: do not bring that back.
 
 Antarctica is ice (`world/antarctica.ts` tints it; the GLB is unchanged) with a small penguin
 colony at the pole (`world/Penguins.tsx`): penguins are his favorite animal. They flap when
-the glider passes, and the colony opens the Penguins page (`journal/PenguinsPage.tsx`).
+the glider passes, and flying there offers the Penguins page
+(`journal/PenguinsPage.tsx`). Keep that page out of the map, `/simple` and `/llms.txt`: he wants
+it found only by flying. Its pixel penguins are original characters.
 
 Three small flocks of birds circle the globe (`world/Birds.tsx`) and hold still when paused
 or with reduced motion. Isaac tried a throwable paper plane that circled the globe and found it weird: keep the

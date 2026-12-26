@@ -2,18 +2,17 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { places, type PageId } from "./world/data";
+import { listedPlaces, type ListedPageId, type PageId } from "./world/data";
 import "./places-map.css";
 
 // Label anchors as percentages of the drawing. The two California pins are
 // close together, so their labels go above and below.
-const spots: Record<PageId, { x: number; y: number }> = {
+const spots: Record<ListedPageId, { x: number; y: number }> = {
   projects: { x: 15.5, y: 39 },
   about: { x: 17, y: 47 },
   career: { x: 28, y: 37 },
   logbook: { x: 54, y: 31 },
   vibes: { x: 84, y: 46 },
-  penguins: { x: 43, y: 96.5 },
 };
 
 export function MapDrawing() {
@@ -45,7 +44,7 @@ export function MapDrawing() {
         strokeLinecap="round"
         strokeDasharray="3 13"
       />
-      {places.map(({ id }) => (
+      {listedPlaces.map(({ id }) => (
         <path
           key={id}
           d={`m${spots[id].x * 6.4 - 8} ${spots[id].y * 3.4 - 8} 16 16m0-16-16 16`}
@@ -88,7 +87,7 @@ export default function PlacesMap({
     >
       <MapDrawing />
       <ul>
-        {places.map((place) => (
+        {listedPlaces.map((place) => (
           <li
             key={place.id}
             className={`map-place map-place-${place.id}`}

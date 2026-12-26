@@ -48,6 +48,10 @@ export const places = [
 ] as const;
 
 export type PageId = (typeof places)[number]["id"];
+// The penguins are a surprise for people who fly to the south pole, so no menu
+// lists them.
+export type ListedPageId = Exclude<PageId, "penguins">;
+export const listedPlaces = places.filter((place) => place.id !== "penguins");
 // "gliding" is the autopilot flight to a chosen place, which then opens.
 export type WorldMode = "overview" | "flying" | "gliding";
 export type FlightInput = {

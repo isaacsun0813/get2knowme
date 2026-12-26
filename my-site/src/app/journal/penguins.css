@@ -1,5 +1,5 @@
 .penguins-page {
-  max-width: 1000px;
+  max-width: 900px;
   margin: 0 auto;
   padding: var(--rule) 40px calc(var(--rule) * 2);
   color: var(--ink);
@@ -7,39 +7,40 @@
     27px / var(--rule) var(--font-hand),
     cursive;
 }
-.penguins-page h1,
-.penguins-page h2 {
-  margin: 0;
-  font-family: var(--font-display), cursive;
-  font-weight: 400;
-  line-height: var(--rule);
-}
 .penguins-page h1 {
-  font-size: 42px;
-}
-.penguins-page h2 {
-  margin-top: calc(var(--rule) * 2);
-  font-size: 32px;
-}
-.penguins-page > p {
-  max-width: 34em;
-  margin: var(--rule) 0 0;
-}
-.penguins-page ul {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--rule) 60px;
-  margin: var(--rule) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.penguins-page li svg {
-  display: block;
-  height: calc(var(--rule) * 6);
-}
-.penguins-page li p {
   margin: 0;
-  font-size: 23px;
+  font:
+    400 42px / var(--rule) var(--font-display),
+    cursive;
+}
+.penguins-page p {
+  margin: var(--rule) 0 0;
+}
+.penguins-page canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--rule);
+  cursor: pointer;
+  image-rendering: pixelated;
+}
+.penguins-page button {
+  display: block;
+  min-height: 48px;
+  margin: 18px auto 0;
+  padding: 4px 20px 6px;
+  font:
+    400 25px / 1.2 var(--font-display),
+    cursive;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 9px 6px 11px 7px;
+}
+.penguins-page button:hover {
+  background: #f8edb9;
+}
+.penguins-page button:active {
+  transform: scale(0.96);
 }
 @media (max-width: 700px) {
   .penguins-page {
@@ -48,11 +49,5 @@
   }
   .penguins-page h1 {
     font-size: 36px;
-  }
-  .penguins-page h2 {
-    font-size: 28px;
-  }
-  .penguins-page ul {
-    grid-template-columns: 1fr;
   }
 }

@@ -680,7 +680,6 @@ function WorldScene(props: Props & { economy: boolean }) {
         reducedMotion={reducedMotion}
         flying={mode !== "overview"}
         flight={flight}
-        onVisit={props.onVisit}
       />
       <group ref={pilot}>
         <primitive object={pilotScene} scale={0.88} dispose={null} />

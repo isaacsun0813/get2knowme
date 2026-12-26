@@ -4,13 +4,11 @@ import Link from "next/link";
 import { StopDrawing } from "../journal/CareerArt";
 import { Doodle } from "../journal/SketchArt";
 import { travelPhotos } from "../journal/photo-assets";
-import { PenguinDrawing } from "../journal/PenguinArt";
 import { ProjectArt } from "../journal/ProjectArt";
 import { about } from "@/content/about";
 import { career } from "@/content/career";
 import { logbook, photos } from "@/content/logbook";
 import { projects, projectsPage } from "@/content/projects";
-import { penguins } from "@/content/penguins";
 import { vibes } from "@/content/vibes";
 import { LINKEDIN, pageMetadata, SITE_URL, SUMMARY } from "../site";
 import "./simple.css";
@@ -114,18 +112,6 @@ export default function SimplePage() {
             </li>
           ))}
         </ul>
-      </section>
-      <section>
-        <h2>{penguins.title}</h2>
-        <ul className="simple-projects">
-          {penguins.facts.map((fact) => (
-            <li key={fact.drawing}>
-              <PenguinDrawing name={fact.drawing} />
-              <p>{fact.text}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="simple-after">{penguins.closing}</p>
       </section>
       <section className="simple-letter">
         <h2>{vibes.title}</h2>
