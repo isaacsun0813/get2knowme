@@ -484,19 +484,22 @@ export default function WorldExperience() {
             </div>
             <div className="place-actions" aria-label="Current place">
               <h2>
-                {mode === "gliding" && "Gliding to "}
+                {mode === "gliding" && (
+                  <span className="sr-only">Gliding to </span>
+                )}
                 {activePlace.city}
               </h2>
               <button
-                className="text-button"
+                className="text-button place-open"
+                aria-label={`Open ${activePlace.title}`}
                 aria-keyshortcuts={mode === "flying" ? "Enter" : undefined}
                 onClick={() => navigate(activePlace.id)}
               >
-                {mode === "gliding" ? "Open now" : `Open ${activePlace.title}`}{" "}
-                <ArrowUpRight size={17} />
+                {activePlace.title.toLowerCase()}
                 {mode === "flying" && (
                   <kbd className="page-shortcut">Enter</kbd>
                 )}
+                <ArrowUpRight />
               </button>
               {status.canLand && mode === "flying" && (
                 <p className="landing-hint">slow down to land here</p>

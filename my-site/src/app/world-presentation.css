@@ -366,13 +366,20 @@
   max-width: calc(100% - 10vw);
 }
 .place-actions h2 {
+  flex-basis: 100%;
   margin: 0;
   font:
     400 34px/1.2 var(--font-display),
     cursive;
 }
-.place-actions .text-button {
+.place-actions .place-open {
+  gap: 12px;
+  padding: 2px 0;
   font-size: 25px;
+}
+/* The Enter key stands in for the arrow. Touch screens hide the key. */
+.page-shortcut + svg {
+  display: none;
 }
 .landing-hint {
   margin: 0;
@@ -448,8 +455,9 @@
   .place-actions h2 {
     font-size: 28px;
   }
-  .place-actions .text-button {
+  .place-actions .place-open {
     font-size: 22px;
+    min-height: 44px;
   }
   .text-button {
     font-size: 18px;
@@ -485,6 +493,9 @@
   }
 }
 @media (hover: none), (pointer: coarse) {
+  .page-shortcut + svg {
+    display: block;
+  }
   .world-main .page-shortcut,
   .flight-keys {
     display: none;
